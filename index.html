@@ -389,12 +389,18 @@
   .tray-card.dragging { opacity: .5; }
   .tray-card.dragging .ic { opacity: 0; }
   .tray-card .ic {
-    height: 40px; flex: none; display: flex; align-items: center; justify-content: center;
+    height: 44px; flex: none; display: flex; align-items: center; justify-content: center;
     font-size: 25px; line-height: 1; pointer-events: none;
   }
   .tray-card .ic svg { width: 72px; height: 40px; display: block; filter: drop-shadow(0 2px 3px rgba(0,0,0,.65)); }
-  /* sprite do aliado tem respiro transparente: maior p/ igualar os demais ícones */
-  .tray-card .ic img { height: 44px; width: 46px; object-fit: contain; display: block; filter: drop-shadow(0 2px 3px rgba(0,0,0,.65)); }
+  /* ícone do soldado no mesmo peso visual do canhão/morteiro:
+     figura inteira em pé apontando, grande e legível no
+     cartão (antes ficava pequena, inclinada e perdida no
+     meio do cartão, parecendo quebrada) */
+  .tray-card .ic img {
+    height: 52px; width: 66px; object-fit: contain; display: block;
+    filter: drop-shadow(0 2px 3px rgba(0,0,0,.7));
+  }
   .tray-card .nm {
     flex: none; max-width: 100%; font-size: 12px; font-weight: 800; line-height: 1.3; text-align: center;
     white-space: nowrap; overflow: hidden; text-overflow: ellipsis; pointer-events: none;
@@ -951,6 +957,12 @@ var SPRITES = {
   enemy_march: { src: "./assets/sprites/inimigo-marcha.webp", fw: 286, fh: 559,
                  anims: { walk: 0 } },
   ally_aim:    { src: "./assets/sprites/aliado-apontando.webp", fw: 350, fh: 266,
+                 anims: { aim: 0 } },
+  /* defensor em 8 DIREÇÕES desenhadas (E, SE, S, SW, W, NW,
+     N, NE): corpo inteiro virado p/ cada direção, arma fixa
+     na mão — mirar p/ norte mostra as costas, p/ sul mostra
+     a frente, sem girar sprite de lado até tombar */
+  ally_dir:    { src: "./assets/sprites/aliado-direcoes.webp", fw: 900, fh: 1020,
                  anims: { aim: 0 } }
 };
 /* fardas da tropa inimiga x tons de pele: enemy_de (feldgrau),
@@ -1943,8 +1955,23 @@ function allyFlip(face, ang, cur) {
    p/ acompanhar o alvo sem piscar de um frame p/ outro */
 function updateAllyFlip(t, dt) {
   var want = allyFlip(allyFace(t), t.ang, t.flipCur) ? -1 : 1;
-  if (t.flipCur == null) { t.flipCur = want; return; }
-  t.flipCur += clamp(want - t.flipCur, -dt * 14, dt * 14);
+  if (t.flipCur == null) t.flipCur = want;
+  else t.flipCur += clamp(want - t.flipCur, -dt * 14, dt * 14);
+  /* virada do corpo apontando (folha aliado-apontando): o
+     espelho caminha de um lado p/ o outro passando estreito
+     pelo perfil, sem trocar de lado num frame só */
+  var wantAim = allyAimFlipTarget(t);
+  if (t.aimFlipK == null) t.aimFlipK = wantAim;
+  else t.aimFlipK += clamp(wantAim - t.aimFlipK, -dt * 11, dt * 11);
+}
+/* lado do corpo pela mira, com histerese na vertical: alvo a
+   leste corpo normal, a oeste corpo espelhado (arma e mão
+   acompanham); bem na vertical mantém o lado atual */
+function allyAimFlipTarget(t) {
+  var c = Math.cos(t.ang);
+  if (c > 0.08) return 1;
+  if (c < -0.08) return -1;
+  return t.aimFlipK != null && t.aimFlipK < 0 ? -1 : 1;
 }
 /* boca do cano no mundo, na mão da vista atual: é de lá que
    saem o clarão e o traçante do tiro */
@@ -2096,27 +2123,108 @@ var ALLY_AIM = { pivotFx: 0.286, pivotFy: 0.564,
                  handFx: 0.657, handFy: 0.376,
                  muzzleFx: 0.814, muzzleFy: 0.440,
                  native: 0.30, hgt: 72, pivotDy: -6 };
+/* defensor em 8 direções desenhadas (folha aliado-direcoes,
+   quadro 900x1020): ordem E, SE, S, SW, W, NW, N, NE.
+   anchorFx/groundFy = centro do corpo e sola dos pés no
+   quadro (medidos na folha, pés alinhados em todas as
+   poses); muzzle/hand = boca do cano e mão da arma de cada
+   pose, medidos na arte. A pose mais próxima da mira é
+   girada só pelo resto (no máximo ~22°, em torno dos pés
+   plantados) p/ o cano cair exato no alvo sem tombar. */
+var ALLY_DIR = { anchorFx: 0.5, groundFy: 0.9608, hgt: 108,
+  views: [
+    { muzzleFx: 0.9254, muzzleFy: 0.2686, handFx: 0.8088, handFy: 0.2686 }, /* E  */
+    { muzzleFx: 0.6616, muzzleFy: 0.8598, handFx: 0.5791, handFy: 0.787 }, /* SE  */
+    { muzzleFx: 0.5085, muzzleFy: 0.9618, handFx: 0.5085, handFy: 0.8588 }, /* S  */
+    { muzzleFx: 0.3386, muzzleFy: 0.8598, handFx: 0.4211, handFy: 0.787 }, /* SW  */
+    { muzzleFx: 0.0725, muzzleFy: 0.2676, handFx: 0.1892, handFy: 0.2676 }, /* W  */
+    { muzzleFx: 0.1214, muzzleFy: 0.1618, handFx: 0.2039, handFy: 0.2346 }, /* NW  */
+    { muzzleFx: 0.5897, muzzleFy: 0.0206, handFx: 0.5897, handFy: 0.1235 }, /* N  */
+    { muzzleFx: 0.8785, muzzleFy: 0.1627, handFx: 0.796, handFy: 0.2355 }  /* NE */
+  ] };
+function allyDirView(t) {
+  var idx = ((Math.round(t.ang / (Math.PI / 4)) % 8) + 8) % 8;
+  return { idx: idx, view: ALLY_DIR.views[idx],
+           native: idx * Math.PI / 4,
+           rot: clamp(angDiff(t.ang, idx * Math.PI / 4), -0.45, 0.45) };
+}
 function allyAimFrame(t) {
   var r = t.recoil > 0 ? t.recoil : 0;
   if (r > 0.45) return t.shotFlip ? 3 : 1; /* clarão desenhado */
   if (r > 0.12) return 2;                  /* recuo + fumaça */
   return 0;                                /* mirando */
 }
+/* transform do corpo apontando p/ QUALQUER direção sem
+   tombar: a folha nasce apontando p/ leste-sudeste com o
+   corpo em pé. Alvo a oeste espelha o corpo inteiro (mão e
+   arma vão junto, virada suave pelo perfil); a rotação em
+   torno do quadril é limitada a ~66° p/ o soldado nunca
+   ficar de cabeça p/ baixo mirando p/ norte/oeste — ele
+   vira o corpo, inclina p/ a mira e o cano acompanha.
+   flipK: -1..1 (sinal = lado, módulo = largura na virada);
+   rot: rotação do quadro já misturada entre os dois lados
+   durante a virada, sem salto. */
+function allyAimTransform(t) {
+  var flipK = t.aimFlipK == null ? allyAimFlipTarget(t)
+                                 : clamp(t.aimFlipK, -1, 1);
+  var maxRot = 1.15;
+  var rotE = clamp(angDiff(t.ang, ALLY_AIM.native), -maxRot, maxRot);
+  var rotW = clamp(angDiff(t.ang, Math.PI - ALLY_AIM.native),
+                   -maxRot, maxRot);
+  var rot = rotW + (rotE - rotW) * (flipK + 1) / 2;
+  /* largura mínima na virada: passa estreito pelo perfil,
+     nunca some nem inverte num frame só */
+  var sx = Math.abs(flipK) < 0.18 ? (flipK < 0 ? -0.18 : 0.18) : flipK;
+  return { flipK: flipK, sx: sx, rot: rot };
+}
+/* direção em que o cano desenhado está apontando de fato */
+function allyAimShownAng(t) {
+  var tr = allyAimTransform(t);
+  var lx = Math.cos(ALLY_AIM.native) * tr.sx;
+  var ly = Math.sin(ALLY_AIM.native);
+  return Math.atan2(lx * Math.sin(tr.rot) + ly * Math.cos(tr.rot),
+                    lx * Math.cos(tr.rot) - ly * Math.sin(tr.rot));
+}
 /* boca do cano no mundo a partir da geometria do quadro,
-   já com a escala 1.28 da Fase 1 em torno do chão do posto */
+   com o MESMO transform do desenho (espelho + rotação +
+   recuo), já com a escala 1.28 da Fase 1 em torno do chão
+   do posto: clarão, fumaça e traçante nascem no cano real */
 function allyMuzzle(t) {
+  var dsp = SPRITES.ally_dir;
+  if (dsp && dsp.ready) {
+    /* boca do cano da pose da direção atual, com o mesmo
+       giro residual e recuo do desenho */
+    var dv = allyDirView(t), v = dv.view;
+    var dhgt = ALLY_DIR.hgt, dwid = dhgt * dsp.fw / dsp.fh;
+    var drec = t.recoil > 0 ? t.recoil : 0;
+    var dext = t.level === 2 ? 19 : (t.level >= 3 ? 11 : 0);
+    var dlx = (v.muzzleFx - ALLY_DIR.anchorFx) * dwid +
+              Math.cos(dv.native) * (dext - drec * 4.2);
+    var dly = (v.muzzleFy - ALLY_DIR.groundFy) * dhgt +
+              Math.sin(dv.native) * (dext - drec * 4.2);
+    var dpx = t.x + dlx * Math.cos(dv.rot) - dly * Math.sin(dv.rot);
+    var dpy = t.y + ALLY_ANCHOR_Y + dlx * Math.sin(dv.rot) +
+              dly * Math.cos(dv.rot);
+    var ddsc = (G && G.level === 0) ? 1.28 : 1;
+    return { x: t.x + (dpx - t.x) * ddsc,
+             y: t.y + ALLY_ANCHOR_Y +
+                (dpy - (t.y + ALLY_ANCHOR_Y)) * ddsc };
+  }
   var sp = SPRITES.ally_aim;
   if (!sp || !sp.ready) return allyMuzzleLegacy(t);
   var hgt = ALLY_AIM.hgt, wid = hgt * sp.fw / sp.fh;
-  var lx = (ALLY_AIM.muzzleFx - ALLY_AIM.pivotFx) * wid;
+  var recoil = t.recoil > 0 ? t.recoil : 0;
+  var lx = (ALLY_AIM.muzzleFx - ALLY_AIM.pivotFx) * wid - recoil * 4.2;
   var ly = (ALLY_AIM.muzzleFy - ALLY_AIM.pivotFy) * hgt;
   /* calibre 12 / submetralhadora: cano mais longo na mesma mão */
   var ext = t.level === 2 ? 19 : (t.level >= 3 ? 11 : 0);
   lx += Math.cos(ALLY_AIM.native) * ext;
   ly += Math.sin(ALLY_AIM.native) * ext;
-  var rot = t.ang - ALLY_AIM.native;
-  var px = t.x + lx * Math.cos(rot) - ly * Math.sin(rot);
-  var py = t.y + ALLY_AIM.pivotDy + lx * Math.sin(rot) + ly * Math.cos(rot);
+  var tr = allyAimTransform(t);
+  var mx = lx * tr.sx;
+  var px = t.x + mx * Math.cos(tr.rot) - ly * Math.sin(tr.rot);
+  var py = t.y + ALLY_AIM.pivotDy + mx * Math.sin(tr.rot) +
+           ly * Math.cos(tr.rot);
   var dsc = (G && G.level === 0) ? 1.28 : 1;
   return { x: t.x + (px - t.x) * dsc,
            y: t.y + ALLY_ANCHOR_Y + (py - (t.y + ALLY_ANCHOR_Y)) * dsc };
@@ -2125,13 +2233,16 @@ function allyMuzzle(t) {
    submetralhadora são desenhadas dentro do transform do
    quadro, presas no mesmo ponto da mão e no mesmo eixo da
    pistola desenhada — viram junto com o corpo, nunca sozinhas */
-function drawAllyEvoWeapon(g, t, wid, hgt) {
+function drawAllyEvoWeapon(g, t, wid, hgt, hx, hy, native) {
   if (t.level < 2) return; /* pistola já vem desenhada no quadro */
-  var hx = (ALLY_AIM.handFx - ALLY_AIM.pivotFx) * wid;
-  var hy = (ALLY_AIM.handFy - ALLY_AIM.pivotFy) * hgt;
+  if (hx == null) { /* folha antiga de reserva */
+    hx = (ALLY_AIM.handFx - ALLY_AIM.pivotFx) * wid;
+    hy = (ALLY_AIM.handFy - ALLY_AIM.pivotFy) * hgt;
+    native = ALLY_AIM.native;
+  }
   g.save();
   g.translate(hx, hy);
-  g.rotate(ALLY_AIM.native);
+  g.rotate(native);
   g.lineCap = "round"; g.lineJoin = "round";
   if (t.level === 2) { /* calibre 12 */
     g.fillStyle = "#5d4026"; /* coronha encostada no antebraço */
@@ -2160,27 +2271,99 @@ function drawAllyEvoWeapon(g, t, wid, hgt) {
   g.beginPath(); g.ellipse(0.5, 2.2, 3.4, 2.6, 0.5, 0, 7); g.fill();
   g.restore();
 }
+/* defensor nas 8 direções desenhadas: o CORPO inteiro está
+   virado p/ a direção do alvo (costas p/ norte, frente p/
+   sul, perfil p/ leste/oeste, diagonais no meio), arma
+   fixa na mão dentro do quadro. Entre uma pose e outra o
+   giro residual em torno dos pés plantados (máx. ~22°)
+   põe o cano exato no alvo, e a troca de pose tem um
+   estreitamento breve de perfil p/ não piscar. Recuo:
+   corpo empurrado contra a mira + cano levantando um fio,
+   no mesmo instante do clarão. */
+function drawAllyDir(g, t, sp) {
+  var x = t.x, y = t.y;
+  drawAllyBase(g, x, y);
+  var hgt = ALLY_DIR.hgt, wid = hgt * sp.fw / sp.fh;
+  var recoil = t.recoil > 0 ? t.recoil : 0;
+  var dv = allyDirView(t), v = dv.view;
+  /* sombra de contato alongada no eixo do tiro */
+  g.save();
+  g.translate(x, y + ALLY_ANCHOR_Y - 2);
+  g.rotate(t.ang);
+  g.fillStyle = "rgba(0,0,0,.26)";
+  g.beginPath(); g.ellipse(4, 6, 27, 8, 0, 0, 7); g.fill();
+  g.restore();
+  /* troca de pose: estreita um fio no meio da virada */
+  if (t.aimViewDrawn == null) t.aimViewDrawn = dv.idx;
+  else if (t.aimViewDrawn !== dv.idx) {
+    t.aimViewDrawn = dv.idx; t.aimTurnT = 1;
+  }
+  var squash = 1;
+  if (t.aimTurnT > 0) {
+    t.aimTurnT = Math.max(0, t.aimTurnT - 0.22);
+    squash = 1 - 0.20 * Math.sin(Math.PI * (1 - t.aimTurnT));
+  }
+  g.save();
+  g.translate(x, y + ALLY_ANCHOR_Y); /* pivô nos pés plantados */
+  g.rotate(dv.rot - recoil * 0.035 *
+           (Math.cos(t.ang) < 0 ? -1 : 1)); /* cano levanta no recuo */
+  g.scale(squash, 1);
+  if (t.trainT > 0) g.globalAlpha = 0.72;
+  /* recuo do corpo inteiro contra a mira, no eixo do tiro */
+  g.translate(-Math.cos(dv.native) * recoil * 4.2,
+              -Math.sin(dv.native) * recoil * 4.2);
+  g.drawImage(sp.img, dv.idx * sp.fw, 0, sp.fw, sp.fh,
+              -ALLY_DIR.anchorFx * wid, -ALLY_DIR.groundFy * hgt,
+              wid, hgt);
+  /* calibre 12 / submetralhadora presas na mão da pose */
+  drawAllyEvoWeapon(g, t, wid, hgt,
+    (v.handFx - ALLY_DIR.anchorFx) * wid,
+    (v.handFy - ALLY_DIR.groundFy) * hgt, dv.native);
+  g.restore();
+  if (t.trainT > 0) { /* treinamento da evolução: barra + tempo */
+    var total = t.trainTotal || 1, frac = clamp(1 - t.trainT / total, 0, 1);
+    var w = 58;
+    g.fillStyle = "rgba(10,10,8,.78)";
+    roundRect(g, x - w / 2 - 1.5, y - 96, w + 3, 9, 4.5); g.fill();
+    g.fillStyle = "#f0b93e";
+    if (frac > 0) { roundRect(g, x - w / 2, y - 94.5, Math.max(5, w * frac), 6, 3); g.fill(); }
+    g.font = "900 10.5px 'Segoe UI', sans-serif"; g.textAlign = "center";
+    g.lineWidth = 3.4; g.strokeStyle = "rgba(20,16,8,.85)";
+    var txt = "🎓 TREINANDO " + Math.ceil(t.trainT) + "s";
+    g.strokeText(txt, x, y - 101);
+    g.fillStyle = "#ffe9a8"; g.fillText(txt, x, y - 101);
+  }
+}
 function drawAlly(g, t) {
+  var dsp = SPRITES.ally_dir;
+  if (dsp && dsp.ready) { drawAllyDir(g, t, dsp); return; }
   var sp = SPRITES.ally_aim;
   if (!sp || !sp.ready) { drawAllyLegacy(g, t); return; }
   var x = t.x, y = t.y;
   drawAllyBase(g, x, y);
   var hgt = ALLY_AIM.hgt, wid = hgt * sp.fw / sp.fh;
   var recoil = t.recoil > 0 ? t.recoil : 0;
-  /* sombra de contato alongada no eixo do corpo: gira junto,
-     amarrando o soldado no chão do posto em qualquer direção */
+  var tr = allyAimTransform(t);
+  /* sombra de contato alongada no eixo do cano desenhado:
+     gira junto, amarrando o soldado no chão do posto */
   g.save();
   g.translate(x, y + ALLY_ANCHOR_Y - 2);
-  g.rotate(t.ang - ALLY_AIM.native);
+  g.rotate(allyAimShownAng(t));
   g.fillStyle = "rgba(0,0,0,.26)";
   g.beginPath(); g.ellipse(2, 8, 26, 8, 0, 0, 7); g.fill();
   g.restore();
   g.save();
   g.translate(x, y + ALLY_AIM.pivotDy); /* pivô no quadril */
-  g.rotate(t.ang - ALLY_AIM.native);    /* CORPO vira p/ apontar */
+  /* CORPO vira p/ apontar em qualquer direção: rotação
+     limitada + espelho suave p/ oeste (allyAimTransform),
+     com o tranco do recuo levantando um fio o cano */
+  g.rotate(tr.rot - (tr.sx < 0 ? -1 : 1) * recoil * 0.04);
+  g.scale(tr.sx, 1);
   if (t.trainT > 0) g.globalAlpha = 0.72;
-  /* tranco curto contra a mira, no eixo do tiro */
-  g.translate(-recoil * 2.0, 0);
+  /* recuo visível: corpo inteiro empurrado contra a mira,
+     no eixo do tiro (espelho já aplicado: vale p/ os dois
+     lados), voltando com o t.recoil em ~130ms */
+  g.translate(-recoil * 4.2, 0);
   var frame = allyAimFrame(t);
   g.drawImage(sp.img, frame * sp.fw, 0, sp.fw, sp.fh,
               -ALLY_AIM.pivotFx * wid, -ALLY_AIM.pivotFy * hgt, wid, hgt);
@@ -2210,8 +2393,8 @@ function drawTomas(g, t) {
   drawAlly(g, t);
   g.font = "900 11px 'Segoe UI', sans-serif"; g.textAlign = "center";
   g.lineWidth = 3.4; g.strokeStyle = "rgba(20,16,8,.85)";
-  g.strokeText("TOMÁS", t.x, t.y - 48);
-  g.fillStyle = "#ffe9a8"; g.fillText("TOMÁS", t.x, t.y - 48);
+  g.strokeText("TOMÁS", t.x, t.y - 88);
+  g.fillStyle = "#ffe9a8"; g.fillText("TOMÁS", t.x, t.y - 88);
 }
 function drawDefense(g, t) {
   var x = t.x, y = t.y;
@@ -2754,9 +2937,23 @@ function drawMarchingSprite(g, img, wid, hgt, ph, amp, gait) {
    rumo e espelha quando a estrada vai p/ oeste (fuzil do
    lado do avanço), sem tombar de lado nem andar de frente
    p/ a câmera numa curva fechada. */
-var ENEMY_MARCH = { anchorFx: 0.49, groundFy: 0.987 };
+var ENEMY_MARCH = { anchorFx: 0.49, groundFy: 0.987,
+  /* quadros de passagem (1 e 3) nascem com os dois pés
+     ~60/559 da altura acima da sola do contato: descer o
+     quadro planta o pé de apoio no chão (o corpo baixa um
+     fio na passagem, como o sobe-e-desce da marcha) em vez
+     de flutuar com os dois pés no ar */
+  frameDy: [0, 0.085, 0, 0.085] };
 function enemyMarchFrame(e) {
-  var ph = ((e.walk || 0) % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2);
+  /* quadro CENTRADO no evento: contato (0 e 2) aparece de
+     um quarto de passada antes do pouso até um quarto
+     depois — o pé pousa no meio do quadro de contato,
+     junto com a poeira, e a passagem fica no meio do
+     balanço. Sem o deslocamento, o contato era segurado
+     por meia passada inteira e o pé plantado patinava
+     p/ trás enquanto o corpo avançava. */
+  var ph = (((e.walk || 0) + Math.PI / 4) % (Math.PI * 2) +
+            Math.PI * 2) % (Math.PI * 2);
   return Math.floor(ph / (Math.PI / 2)) % 4;
 }
 function drawEnemyMarch(g, e, size, flash, gx, gy) {
@@ -2769,13 +2966,23 @@ function drawEnemyMarch(g, e, size, flash, gx, gy) {
             (look.scale || 1);
   var wid = hgt * sp.fw / sp.fh;
   var frame = enemyMarchFrame(e);
-  var marchAng = e.ang == null ? Math.PI / 2 : e.ang;
+  /* rumo SUAVIZADO (e.headAng, atualizado no update): a
+     tangente da pista muda em degraus de segmento e o corpo
+     não pode tremer a cada degrau na curva */
+  var marchAng = e.headAng != null ? e.headAng
+                 : (e.ang == null ? Math.PI / 2 : e.ang);
   var cosA = Math.cos(marchAng);
   /* espelho com histerese: rumo p/ oeste vira o corpo (fuzil
-     acompanha o avanço); só desvira quando volta p/ leste */
+     acompanha o avanço); só desvira quando volta p/ leste.
+     A virada em si é SUAVE: marchFlipK caminha de um lado
+     p/ o outro passando estreito pelo perfil, como quem
+     gira o corpo na curva — nada de espelhar num frame só */
   if (e.marchFlip == null) e.marchFlip = cosA < -0.2;
   else if (!e.marchFlip && cosA < -0.28) e.marchFlip = true;
   else if (e.marchFlip && cosA > -0.12) e.marchFlip = false;
+  var flipWant = e.marchFlip ? -1 : 1;
+  if (e.marchFlipK == null) e.marchFlipK = flipWant;
+  else e.marchFlipK += clamp(flipWant - e.marchFlipK, -0.14, 0.14);
   g.save();
   g.translate(gx, gy);
   /* sombra de contato no chão: larga sob o corpo e densa sob
@@ -2784,28 +2991,36 @@ function drawEnemyMarch(g, e, size, flash, gx, gy) {
   g.beginPath(); g.ellipse(1.5, 2, size * 0.28, size * 0.10, 0, 0, 7); g.fill();
   g.fillStyle = "rgba(0,0,0,0.30)";
   var footX = frame === 0 ? size * 0.07 : (frame === 2 ? -size * 0.05 : 0);
-  if (e.marchFlip) footX = -footX;
+  footX *= e.marchFlipK;
   g.beginPath();
   g.ellipse(footX, 1, size * (frame % 2 ? 0.20 : 0.13), size * 0.055, 0, 0, 7);
   g.fill();
-  /* inclinação p/ o rumo da curva + rolamento leve no ritmo
-     da passada, girando em torno dos pés plantados */
+  /* virada na curva em três partes, girando em torno dos pés
+     plantados: inclinação p/ o rumo, corpo estreitando de
+     perfil conforme o rumo sai do sul p/ leste/oeste
+     (encurtamento da vista 3/4) e o espelho suave acima.
+     Rolamento leve no ritmo da passada por cima. */
   var weight = Math.sin((e.walk || 0) - 0.2);
-  g.rotate(clamp(cosA * 0.30, -0.30, 0.30) - weight * 0.022 +
+  g.translate(-weight * size * 0.016, 0); /* peso p/ o pé de apoio */
+  g.rotate(clamp(cosA * 0.24, -0.24, 0.24) - weight * 0.022 +
            (look.lean || 0));
-  if (e.marchFlip) g.scale(-1, 1);
+  var profileK = 1 - 0.24 * Math.abs(cosA);
+  var sx = e.marchFlipK * profileK;
+  if (Math.abs(sx) < 0.16) sx = sx < 0 ? -0.16 : 0.16;
+  g.scale(sx, 1);
   var tint = look.tint || (heavy ? "dark" : (scout ? "light" : null));
   var img = (tint && sp.tints && sp.tints[tint]) ? sp.tints[tint] : sp.img;
+  var dy = ENEMY_MARCH.frameDy[frame] * hgt; /* pé de apoio no chão */
   g.drawImage(img, frame * sp.fw, 0, sp.fw, sp.fh,
-              -ENEMY_MARCH.anchorFx * wid, -ENEMY_MARCH.groundFy * hgt,
-              wid, hgt);
+              -ENEMY_MARCH.anchorFx * wid,
+              -ENEMY_MARCH.groundFy * hgt + dy, wid, hgt);
   if (flash > 0 && sp.hit) {
     /* impacto: véu vermelho-escuro breve na silhueta do
        quadro inteiro — sem esbranquiçar, sem listra */
     g.globalAlpha = clamp(flash, 0, 1) * 0.42;
     g.drawImage(sp.hit, frame * sp.fw, 0, sp.fw, sp.fh,
-                -ENEMY_MARCH.anchorFx * wid, -ENEMY_MARCH.groundFy * hgt,
-                wid, hgt);
+                -ENEMY_MARCH.anchorFx * wid,
+                -ENEMY_MARCH.groundFy * hgt + dy, wid, hgt);
     g.globalAlpha = 1;
   }
   g.restore();
@@ -3222,6 +3437,9 @@ function spawnEnemy(type) {
   e.walk = e.walkCycle; e.prevD = e.d; e.prevLane = e.lane;
   e.stepIdx = Math.floor(e.walk / Math.PI);
   var p = posAt(Math.max(0, e.d), e.lane); e.x = p.x; e.y = p.y; e.ang = p.ang; e.turretAng = p.ang;
+  e.headAng = p.ang; e.prevX = e.x; e.prevY = e.y;
+  e.marchFlip = Math.cos(p.ang) < -0.2;
+  e.marchFlipK = e.marchFlip ? -1 : 1;
   e.vx = Math.cos(e.ang) * e.speed; e.vy = Math.sin(e.ang) * e.speed;
   G.enemies.push(e);
 }
@@ -3350,6 +3568,11 @@ function update(dt) {
     e.distMovedFrame = step;
     var p = posAt(e.d, e.lane);
     e.x = p.x; e.y = p.y; e.ang = p.ang;
+    /* rumo do corpo suavizado: persegue a tangente da curva
+       sem degrau de segmento e sem atraso visível */
+    if (e.headAng == null) e.headAng = p.ang;
+    else e.headAng += angDiff(p.ang, e.headAng) *
+                      (1 - Math.exp(-dt * 5));
     var actualSpeed = dt > 0 ? step / dt : 0;
     e.vx = Math.cos(e.ang) * actualSpeed;
     e.vy = Math.sin(e.ang) * actualSpeed;
@@ -3389,9 +3612,15 @@ function update(dt) {
      (os dois pés no chão) e retoma quando a fileira anda. */
   for (i = 0; i < G.enemies.length; i++) {
     e = G.enemies[i];
+    /* distância REAL no chão: quem marcha na faixa de fora
+       da curva percorre mais chão que o eixo da pista (e a
+       de dentro, menos) — passada pelo avanço do eixo
+       patinava nas curvas. Mede o deslocamento de verdade
+       da posição, incluindo o desvio lateral da fileira. */
     var distMoved = Math.hypot(
-      Math.max(0, e.d - (e.prevD == null ? e.d : e.prevD)),
-      e.lane - (e.prevLane == null ? e.lane : e.prevLane));
+      e.x - (e.prevX == null ? e.x : e.prevX),
+      e.y - (e.prevY == null ? e.y : e.prevY));
+    e.prevX = e.x; e.prevY = e.y;
     e.prevD = e.d; e.prevLane = e.lane;
     if (e.walkCycle == null) e.walkCycle = e.walk || 0;
     if (!e.strideFactor) e.strideFactor = enemyStrideFactor(e);
@@ -3421,15 +3650,19 @@ function update(dt) {
          e.y < CAM.y - 60 || e.y > CAM.y + CAM.viewH + 60)) continue;
     var look = e.look || {};
     var size = enemyMobSize(e.type);
-    /* pé que pousou: índice par = esquerdo, ímpar = direito;
-       espelhado quando a arma está no outro ombro */
-    var side = (stepIdx % 2 === 0 ? -1 : 1) * (look.flip ? -1 : 1);
-    var footX = e.x + side * size * 0.13 * (look.scale || 1);
+    /* pé que pousou, medido na folha de marcha: pouso par =
+       quadro 0, pé plantado à direita do corpo; ímpar =
+       quadro 2, pé à esquerda — espelhado junto com o corpo
+       quando a curva vira p/ oeste. Poeira no pé errado
+       quebrava a sincronia da passada. */
+    var side = (stepIdx % 2 === 0 ? 1 : -1) * (e.marchFlip ? -1 : 1);
+    var footX = e.x + side * size * 0.07 * (look.scale || 1);
     var footY = e.y + Math.round(size * 0.20) - 1; /* chão sob o pé */
     var pace = clamp((dt > 0 ? distMoved / dt : e.speed) / 55, 0.7, 1.6);
-    /* baforada de poeira no pouso: 3 a 5 partículas baixas
-       saindo de trás do calcanhar e abrindo p/ os lados */
-    var puffs = 3 + (Math.random() < 0.7 * (look.dust || 1) ? 1 : 0) +
+    /* baforada de poeira no pouso: 4 a 6 partículas baixas
+       saindo de trás do calcanhar e abrindo p/ os lados,
+       grandes o bastante p/ se ver na tela do celular */
+    var puffs = 4 + (Math.random() < 0.7 * (look.dust || 1) ? 1 : 0) +
                 (Math.random() < 0.35 * (look.dust || 1) ? 1 : 0);
     for (var pf = 0; pf < puffs; pf++) {
       var back = (7 + Math.random() * 11) * pace;
@@ -3444,8 +3677,8 @@ function update(dt) {
               side * (2 + Math.random() * 4),
           vy: -Math.sin(e.ang) * back + Math.cos(e.ang) * spread * 0.4 -
               (1.5 + Math.random() * 3),
-          size: (4.6 + Math.random() * 2.4) * (0.85 + pace * 0.2),
-          ttl: 0.65 + Math.random() * 0.3
+          size: (5.4 + Math.random() * 2.8) * (0.85 + pace * 0.2),
+          ttl: 0.75 + Math.random() * 0.35
         });
     }
   }
@@ -3569,11 +3802,16 @@ function fire(t, target, st) {
   if (t.kind === "ally") {
     var muz = allyMuzzle(t), amx = muz.x, amy = muz.y;
     t.shotFlip = !t.shotFlip; /* alterna o quadro de clarão */
-    /* clarão já vem desenhado no quadro do tiro (allyAimFrame);
-       partícula de flash só de reserva sem a folha carregada */
-    if (!spriteReady("ally_aim"))
-      spawnParticle(amx, amy, "flash",
-                    { size: t.level === 2 ? 20 : 13, ang: t.ang, ttl: 0.075 });
+    /* clarão no cano real, no mesmo instante do quadro de
+       clarão da folha (allyAimFrame) e do recuo: partícula
+       curta no eixo do cano desenhado p/ o clarão nunca
+       passar batido entre um frame e outro */
+    spawnParticle(amx, amy, "flash",
+                  { size: t.level === 2 ? 21 : (t.level >= 3 ? 14 : 16),
+                    ang: spriteReady("ally_dir") ? t.ang
+                         : (spriteReady("ally_aim")
+                            ? allyAimShownAng(t) : t.ang),
+                    ttl: 0.07 });
     var smokeN = t.level === 2 ? 2 : 1;
     for (var sm = 0; sm < smokeN; sm++) {
       var drift = (Math.random() - 0.5) * 16;
@@ -3824,13 +4062,17 @@ function render() {
        pouso nem sumir de repente): halo terroso mais escuro
        que a estrada clara + miolo claro de poeira levantada
        — uma cor só, igual à da pista, sumia */
-    var env = Math.sin(Math.PI * clamp(p.life / p.ttl, 0, 1));
-    var envA = Math.pow(env, 0.7);
-    g.fillStyle = "rgba(148,112,70," + (0.46 * envA) + ")";
-    g.beginPath(); g.ellipse(p.x, p.y, p.size, p.size * 0.52, 0, 0, 7); g.fill();
-    g.fillStyle = "rgba(246,230,196," + (0.56 * envA) + ")";
-    g.beginPath(); g.ellipse(p.x, p.y - p.size * 0.12,
-                             p.size * 0.62, p.size * 0.34, 0, 0, 7); g.fill();
+    /* entra rápido no pouso (poeira levanta no impacto) e
+       sai devagar — envelope em sino começava invisível e
+       a baforada parecia atrasada em relação ao pé */
+    var envA = clamp(p.life / 0.07, 0, 1) *
+               clamp((p.ttl - p.life) / 0.4, 0, 1);
+    var pr2 = p.size * (0.72 + 0.55 * clamp(p.life / p.ttl, 0, 1));
+    g.fillStyle = "rgba(148,112,70," + (0.55 * envA) + ")";
+    g.beginPath(); g.ellipse(p.x, p.y, pr2, pr2 * 0.52, 0, 0, 7); g.fill();
+    g.fillStyle = "rgba(246,230,196," + (0.66 * envA) + ")";
+    g.beginPath(); g.ellipse(p.x, p.y - pr2 * 0.12,
+                             pr2 * 0.62, pr2 * 0.34, 0, 0, 7); g.fill();
   });
   /* unidades ordenadas por Y */
   var drawables = [];
@@ -3877,12 +4119,16 @@ function render() {
     g.strokeStyle = "rgba(255,255,255,.85)"; g.lineWidth = 1.6;
     g.beginPath(); g.ellipse(dg.x, gy, fp - 5, (fp - 5) * 0.62, 0, 0, 7); g.stroke();
     g.globalAlpha = 0.88;
+    /* fantasma já virado p/ a estrada, como ele vai ficar ao
+       soltar — e virando suave ao cruzar p/ o outro lado */
+    var ghostAng = dg.kind === "ally" ? roadAimAng(dg.x, dg.y)
+                                      : -Math.PI / 2;
+    var ghostWant = Math.cos(ghostAng) < -0.08 ? -1 : 1;
+    if (dg.aimFlipK == null) dg.aimFlipK = ghostWant;
+    else dg.aimFlipK += clamp(ghostWant - dg.aimFlipK, -0.2, 0.2);
     drawDefense(g, { kind: dg.kind, x: dg.x, y: dg.y, level: 1,
                      isTomas: !!dg.isTomas, trainT: 0,
-                     /* fantasma já virado p/ a estrada, como ele
-                        vai ficar ao soltar */
-                     ang: dg.kind === "ally" ? roadAimAng(dg.x, dg.y)
-                                             : -Math.PI / 2,
+                     ang: ghostAng, aimFlipK: dg.aimFlipK,
                      recoil: 0, target: null });
     g.globalAlpha = 1;
     if (!dg.valid) {
@@ -4213,6 +4459,7 @@ function placeTower(x, y, kind) {
             cool: 0.15, recoil: 0, target: null,
             /* idle/flip próprios: ninguém respira nem vira junto */
             idlePhase: Math.random() * Math.PI * 2, flipCur: null, face: null,
+            aimFlipK: null, shotFlip: false,
             kills: 0, trainT: 0, trainTotal: 0, pendingLevel: 0 };
   G.towers.push(t);
   snd("build");
@@ -4270,7 +4517,7 @@ function buildTray() {
       ? "Soldado aliado — pistola → calibre 12 → submetralhadora"
       : s.name + " — " + s.desc;
     card.innerHTML = (kind === "ally"
-        ? '<span class="ic"><img src="assets/sprites/aliado-apontando-icon.png" alt=""></span>'
+        ? '<span class="ic"><img src="assets/sprites/aliado-direcoes-icon.png" alt=""></span>'
         : '<span class="ic">' + TRAY_ICONS[kind] + '</span>') +
       '<span class="nm">' + TRAY_NAMES[kind] + '</span>' +
       '<span class="ct">' + COIN_SVG + s.cost + '</span>';
