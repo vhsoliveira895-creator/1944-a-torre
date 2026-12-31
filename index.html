@@ -938,7 +938,20 @@ var SPRITES = {
   ally_back:   { src: "./assets/sprites/aliado-costas.webp", fw: 271, fh: 512,
                  anims: { weapon: 0 } },
   ally_side:   { src: "./assets/sprites/aliado-perfil.webp", fw: 324, fh: 512,
-                 anims: { weapon: 0 } }
+                 anims: { weapon: 0 } },
+  /* ANIMAÇÃO POR QUADROS DESENHADOS (folhas recortadas com fundo
+     transparente, quadros alinhados pelo corpo):
+     - inimigo-marcha: 4 quadros de marcha vindo p/ a câmera
+       (contato, passagem, contato do outro pé, passagem);
+     - aliado-apontando: 4 quadros do defensor apontando p/ a
+       direita (mirando, clarão, recuo/fumaça/cápsula, clarão).
+     Nada de deformar sprite parado: perna alterna de verdade e
+     o defensor VIRA O CORPO inteiro p/ apontar, com a arma
+     fixa na mão dentro do quadro. */
+  enemy_march: { src: "./assets/sprites/inimigo-marcha.webp", fw: 286, fh: 559,
+                 anims: { walk: 0 } },
+  ally_aim:    { src: "./assets/sprites/aliado-apontando.webp", fw: 350, fh: 266,
+                 anims: { aim: 0 } }
 };
 /* fardas da tropa inimiga x tons de pele: enemy_de (feldgrau),
    enemy_camo (camuflado MP40), enemy_cabo (cabo, divisa na
@@ -1935,7 +1948,7 @@ function updateAllyFlip(t, dt) {
 }
 /* boca do cano no mundo, na mão da vista atual: é de lá que
    saem o clarão e o traçante do tiro */
-function allyMuzzle(t) {
+function allyMuzzleLegacy(t) {
   var face = t.face || allyFace(t), view = ALLY_VIEWS[face];
   var sp = SPRITES[view.key];
   if (!sp || !sp.ready) { view = ALLY_VIEWS.S; sp = SPRITES.ally; face = "S"; }
@@ -2002,7 +2015,7 @@ function drawAllyWeapon(g, t, wid, hgt, flip, kx, ky, view) {
   /* sem luva desenhada por cima: a mão da própria arte fica
      no cabo — oval por cima fazia a arma parecer solta */
 }
-function drawAlly(g, t) {
+function drawAllyLegacy(g, t) {
   var x = t.x, y = t.y;
   /* trincheira discreta + sombra de contato sob os pés */
   drawAllyBase(g, x, y);
@@ -2055,6 +2068,124 @@ function drawAlly(g, t) {
   } else {
     drawGunner(g, x, y - 4, t.ang, "#5c6e3e");
   }
+  if (t.trainT > 0) { /* treinamento da evolução: barra + tempo */
+    var total = t.trainTotal || 1, frac = clamp(1 - t.trainT / total, 0, 1);
+    var w = 58;
+    g.fillStyle = "rgba(10,10,8,.78)";
+    roundRect(g, x - w / 2 - 1.5, y - 59, w + 3, 9, 4.5); g.fill();
+    g.fillStyle = "#f0b93e";
+    if (frac > 0) { roundRect(g, x - w / 2, y - 57.5, Math.max(5, w * frac), 6, 3); g.fill(); }
+    g.font = "900 10.5px 'Segoe UI', sans-serif"; g.textAlign = "center";
+    g.lineWidth = 3.4; g.strokeStyle = "rgba(20,16,8,.85)";
+    var txt = "🎓 TREINANDO " + Math.ceil(t.trainT) + "s";
+    g.strokeText(txt, x, y - 64);
+    g.fillStyle = "#ffe9a8"; g.fillText(txt, x, y - 64);
+  }
+}
+
+/* ---- defensor por quadros desenhados: o CORPO vira p/ apontar ----
+   Geometria medida na folha aliado-apontando (quadro 350x266):
+   pivô no quadril, mão da arma e boca do cano como frações do
+   quadro; a pistola desenhada aponta p/ leste-sudeste
+   (native ~0.30 rad). Girar o quadro inteiro por
+   (t.ang - native) põe o cano exatamente no alvo com a arma
+   fixa na mão — nenhuma arma desenhada por cima girando
+   sozinha. Quadros: 0 mirando, 1 clarão, 2 recuo/fumaça/
+   cápsula, 3 clarão (alterna a cada tiro). */
+var ALLY_AIM = { pivotFx: 0.286, pivotFy: 0.564,
+                 handFx: 0.657, handFy: 0.376,
+                 muzzleFx: 0.814, muzzleFy: 0.440,
+                 native: 0.30, hgt: 72, pivotDy: -6 };
+function allyAimFrame(t) {
+  var r = t.recoil > 0 ? t.recoil : 0;
+  if (r > 0.45) return t.shotFlip ? 3 : 1; /* clarão desenhado */
+  if (r > 0.12) return 2;                  /* recuo + fumaça */
+  return 0;                                /* mirando */
+}
+/* boca do cano no mundo a partir da geometria do quadro,
+   já com a escala 1.28 da Fase 1 em torno do chão do posto */
+function allyMuzzle(t) {
+  var sp = SPRITES.ally_aim;
+  if (!sp || !sp.ready) return allyMuzzleLegacy(t);
+  var hgt = ALLY_AIM.hgt, wid = hgt * sp.fw / sp.fh;
+  var lx = (ALLY_AIM.muzzleFx - ALLY_AIM.pivotFx) * wid;
+  var ly = (ALLY_AIM.muzzleFy - ALLY_AIM.pivotFy) * hgt;
+  /* calibre 12 / submetralhadora: cano mais longo na mesma mão */
+  var ext = t.level === 2 ? 19 : (t.level >= 3 ? 11 : 0);
+  lx += Math.cos(ALLY_AIM.native) * ext;
+  ly += Math.sin(ALLY_AIM.native) * ext;
+  var rot = t.ang - ALLY_AIM.native;
+  var px = t.x + lx * Math.cos(rot) - ly * Math.sin(rot);
+  var py = t.y + ALLY_AIM.pivotDy + lx * Math.sin(rot) + ly * Math.cos(rot);
+  var dsc = (G && G.level === 0) ? 1.28 : 1;
+  return { x: t.x + (px - t.x) * dsc,
+           y: t.y + ALLY_ANCHOR_Y + (py - (t.y + ALLY_ANCHOR_Y)) * dsc };
+}
+/* evolução da arma SEM soltar da mão: calibre 12 e
+   submetralhadora são desenhadas dentro do transform do
+   quadro, presas no mesmo ponto da mão e no mesmo eixo da
+   pistola desenhada — viram junto com o corpo, nunca sozinhas */
+function drawAllyEvoWeapon(g, t, wid, hgt) {
+  if (t.level < 2) return; /* pistola já vem desenhada no quadro */
+  var hx = (ALLY_AIM.handFx - ALLY_AIM.pivotFx) * wid;
+  var hy = (ALLY_AIM.handFy - ALLY_AIM.pivotFy) * hgt;
+  g.save();
+  g.translate(hx, hy);
+  g.rotate(ALLY_AIM.native);
+  g.lineCap = "round"; g.lineJoin = "round";
+  if (t.level === 2) { /* calibre 12 */
+    g.fillStyle = "#5d4026"; /* coronha encostada no antebraço */
+    g.beginPath(); g.moveTo(-13, 2.5); g.lineTo(-3, -1); g.lineTo(-3, 3);
+    g.quadraticCurveTo(-9, 6, -13, 5.5); g.closePath(); g.fill();
+    g.fillStyle = "#2b2d2a"; roundRect(g, -4, -2.6, 12, 5.2, 1.4); g.fill();
+    g.fillStyle = "#1f2126"; g.fillRect(7, -2.1, 25, 3.2); /* cano longo */
+    g.fillStyle = "#3a3d42"; g.fillRect(7, -2.1, 25, 1.1);
+    g.fillStyle = "#2b2d2a"; g.fillRect(8, 1.4, 21, 1.8); /* tubo */
+    g.fillStyle = "#7a5a32"; roundRect(g, 13, 0.6, 9, 3.8, 1.6); g.fill(); /* bomba */
+    g.fillStyle = "#14161a"; g.fillRect(31.4, -2.6, 2.4, 4.2); /* boca */
+  } else { /* submetralhadora */
+    g.fillStyle = "#33363a"; roundRect(g, -11, -1.8, 8, 3.6, 1.2); g.fill();
+    g.fillStyle = "#24262a"; roundRect(g, -4, -2.7, 19, 5.4, 1.4); g.fill();
+    g.fillStyle = "#3c4046"; g.fillRect(-4, -2.7, 19, 1.5);
+    g.fillStyle = "#1a1c20"; g.fillRect(15, -1.5, 9, 2.8); /* cano */
+    g.fillStyle = "#14161a"; g.fillRect(23.4, -1.9, 2, 3.6);
+    g.fillStyle = "#2b2d2a"; /* carregador curvo */
+    g.beginPath(); g.moveTo(5, 2.6); g.quadraticCurveTo(6.6, 10, 10.4, 12.4);
+    g.lineTo(13.6, 9.8); g.quadraticCurveTo(10.6, 6.6, 10, 2.6);
+    g.closePath(); g.fill();
+    g.fillStyle = "#4a3b28"; roundRect(g, -3.4, 2.2, 4.2, 6.4, 1.4); g.fill();
+  }
+  /* dedos da própria mão por cima do cabo: a arma nasce da mão */
+  g.fillStyle = "#d9a97e";
+  g.beginPath(); g.ellipse(0.5, 2.2, 3.4, 2.6, 0.5, 0, 7); g.fill();
+  g.restore();
+}
+function drawAlly(g, t) {
+  var sp = SPRITES.ally_aim;
+  if (!sp || !sp.ready) { drawAllyLegacy(g, t); return; }
+  var x = t.x, y = t.y;
+  drawAllyBase(g, x, y);
+  var hgt = ALLY_AIM.hgt, wid = hgt * sp.fw / sp.fh;
+  var recoil = t.recoil > 0 ? t.recoil : 0;
+  /* sombra de contato alongada no eixo do corpo: gira junto,
+     amarrando o soldado no chão do posto em qualquer direção */
+  g.save();
+  g.translate(x, y + ALLY_ANCHOR_Y - 2);
+  g.rotate(t.ang - ALLY_AIM.native);
+  g.fillStyle = "rgba(0,0,0,.26)";
+  g.beginPath(); g.ellipse(2, 8, 26, 8, 0, 0, 7); g.fill();
+  g.restore();
+  g.save();
+  g.translate(x, y + ALLY_AIM.pivotDy); /* pivô no quadril */
+  g.rotate(t.ang - ALLY_AIM.native);    /* CORPO vira p/ apontar */
+  if (t.trainT > 0) g.globalAlpha = 0.72;
+  /* tranco curto contra a mira, no eixo do tiro */
+  g.translate(-recoil * 2.0, 0);
+  var frame = allyAimFrame(t);
+  g.drawImage(sp.img, frame * sp.fw, 0, sp.fw, sp.fh,
+              -ALLY_AIM.pivotFx * wid, -ALLY_AIM.pivotFy * hgt, wid, hgt);
+  drawAllyEvoWeapon(g, t, wid, hgt);
+  g.restore();
   if (t.trainT > 0) { /* treinamento da evolução: barra + tempo */
     var total = t.trainTotal || 1, frac = clamp(1 - t.trainT / total, 0, 1);
     var w = 58;
@@ -2609,7 +2740,81 @@ function drawMarchingSprite(g, img, wid, hgt, ph, amp, gait) {
    compressão leve a cada passo — sem girar o corpo inteiro pela
    direção da estrada (nunca de cabeça p/ baixo) e sem levantar
    os pés do chão. Devolve false se a arte ainda não carregou. */
+
+/* ---- marcha inimiga por QUADROS DESENHADOS ----
+   Folha inimigo-marcha (quadro 286x559): 0 contato de um pé,
+   1 passagem, 2 contato do outro pé, 3 passagem — perna
+   alterna de verdade, sem deformar sprite parado. O quadro
+   sai da fase da passada (e.walk, acumulada pela distância
+   real): cada quadro dura meia passada, contato cai junto
+   com a poeira do pouso. Âncora medida na folha: centro do
+   corpo em 0.49 da largura, sola do pé de contato em 0.987
+   da altura — pé plantado na linha do chão (gy), sombra de
+   contato sob ele. Nas curvas o corpo inclina p/ o lado do
+   rumo e espelha quando a estrada vai p/ oeste (fuzil do
+   lado do avanço), sem tombar de lado nem andar de frente
+   p/ a câmera numa curva fechada. */
+var ENEMY_MARCH = { anchorFx: 0.49, groundFy: 0.987 };
+function enemyMarchFrame(e) {
+  var ph = ((e.walk || 0) % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2);
+  return Math.floor(ph / (Math.PI / 2)) % 4;
+}
+function drawEnemyMarch(g, e, size, flash, gx, gy) {
+  var sp = SPRITES.enemy_march;
+  if (!sp || !sp.ready) return false;
+  var look = e.look || {};
+  var scout = e.type === "scout" || e.type === "fast";
+  var heavy = e.type === "armored";
+  var hgt = size * 1.08 * (heavy ? 1.07 : (scout ? 0.96 : 1)) *
+            (look.scale || 1);
+  var wid = hgt * sp.fw / sp.fh;
+  var frame = enemyMarchFrame(e);
+  var marchAng = e.ang == null ? Math.PI / 2 : e.ang;
+  var cosA = Math.cos(marchAng);
+  /* espelho com histerese: rumo p/ oeste vira o corpo (fuzil
+     acompanha o avanço); só desvira quando volta p/ leste */
+  if (e.marchFlip == null) e.marchFlip = cosA < -0.2;
+  else if (!e.marchFlip && cosA < -0.28) e.marchFlip = true;
+  else if (e.marchFlip && cosA > -0.12) e.marchFlip = false;
+  g.save();
+  g.translate(gx, gy);
+  /* sombra de contato no chão: larga sob o corpo e densa sob
+     o pé plantado do quadro de contato */
+  g.fillStyle = "rgba(0,0,0,0.24)";
+  g.beginPath(); g.ellipse(1.5, 2, size * 0.28, size * 0.10, 0, 0, 7); g.fill();
+  g.fillStyle = "rgba(0,0,0,0.30)";
+  var footX = frame === 0 ? size * 0.07 : (frame === 2 ? -size * 0.05 : 0);
+  if (e.marchFlip) footX = -footX;
+  g.beginPath();
+  g.ellipse(footX, 1, size * (frame % 2 ? 0.20 : 0.13), size * 0.055, 0, 0, 7);
+  g.fill();
+  /* inclinação p/ o rumo da curva + rolamento leve no ritmo
+     da passada, girando em torno dos pés plantados */
+  var weight = Math.sin((e.walk || 0) - 0.2);
+  g.rotate(clamp(cosA * 0.30, -0.30, 0.30) - weight * 0.022 +
+           (look.lean || 0));
+  if (e.marchFlip) g.scale(-1, 1);
+  var tint = look.tint || (heavy ? "dark" : (scout ? "light" : null));
+  var img = (tint && sp.tints && sp.tints[tint]) ? sp.tints[tint] : sp.img;
+  g.drawImage(img, frame * sp.fw, 0, sp.fw, sp.fh,
+              -ENEMY_MARCH.anchorFx * wid, -ENEMY_MARCH.groundFy * hgt,
+              wid, hgt);
+  if (flash > 0 && sp.hit) {
+    /* impacto: véu vermelho-escuro breve na silhueta do
+       quadro inteiro — sem esbranquiçar, sem listra */
+    g.globalAlpha = clamp(flash, 0, 1) * 0.42;
+    g.drawImage(sp.hit, frame * sp.fw, 0, sp.fw, sp.fh,
+                -ENEMY_MARCH.anchorFx * wid, -ENEMY_MARCH.groundFy * hgt,
+                wid, hgt);
+    g.globalAlpha = 1;
+  }
+  g.restore();
+  return true;
+}
 function drawEnemySprite(g, e, size, flash, gx, gy) {
+  /* quadros desenhados primeiro; arte antiga só de reserva
+     enquanto a folha de marcha carrega */
+  if (drawEnemyMarch(g, e, size, flash, gx, gy)) return true;
   /* aparência própria de cada soldado (farda, pele, tamanho,
      postura, espelhamento), sorteada no nascimento */
   var look = e.look || { key: "enemy_de" };
@@ -2794,6 +2999,21 @@ function drawCorpse(g, cp) {
   }
   g.translate(cp.x, groundY);
   g.rotate(ang);
+  var msp = SPRITES.enemy_march;
+  if (msp && msp.ready) {
+    /* mesmo soldado da marcha, tombando de lado e ficando
+       no chão sangrando um pouquinho antes de sumir */
+    var mwid = hgt * msp.fw / msp.fh;
+    var mtint = cp.look && cp.look.tint;
+    var mimg = (mtint && msp.tints && msp.tints[mtint])
+      ? msp.tints[mtint] : msp.img;
+    if (cp.marchFlip) g.scale(-1, 1);
+    g.drawImage(mimg, (cp.frame || 0) * msp.fw, 0, msp.fw, msp.fh,
+                -ENEMY_MARCH.anchorFx * mwid,
+                -ENEMY_MARCH.groundFy * hgt, mwid, hgt);
+    g.restore();
+    return;
+  }
   var look = cp.look || { key: "enemy_de" };
   var sp = SPRITES[look.key];
   if (!sp || !sp.ready)
@@ -3041,8 +3261,12 @@ function killEnemy(e) {
       spawnParticle(e.x + (Math.random() - 0.5) * 8,
                     e.y - enemyMobSize(e.type) * 0.34 + (Math.random() - 0.5) * 8, "blood");
     if (!G.corpses) G.corpses = [];
+    var mf = enemyMarchFrame(e);
     G.corpses.push({ x: e.x, y: e.y, type: e.type, look: e.look,
                      size: enemyMobSize(e.type), t: 0, ttl: 2.6,
+                     /* cai no quadro de contato (pé plantado) da
+                        mesma folha de marcha, mesmo espelho */
+                     frame: mf % 2 ? mf - 1 : mf, marchFlip: !!e.marchFlip,
                      dir: Math.random() < 0.5 ? -1 : 1, landed: false });
     if (G.corpses.length > 40) G.corpses.shift();
   }
@@ -3344,11 +3568,13 @@ function fire(t, target, st) {
   var mx = t.x + Math.cos(t.ang) * 26, my = t.y + Math.sin(t.ang) * 26;
   if (t.kind === "ally") {
     var muz = allyMuzzle(t), amx = muz.x, amy = muz.y;
-    /* flash de boca de arma de ~75ms + fumaça leve saindo no
-       eixo do tiro (calibre 12 solta mais), dissipando rápido */
-    spawnParticle(amx, amy, "flash",
-                  { size: t.level === 2 ? 20 : 13, ang: t.ang, ttl: 0.075 });
-    var smokeN = t.level === 2 ? 3 : 1;
+    t.shotFlip = !t.shotFlip; /* alterna o quadro de clarão */
+    /* clarão já vem desenhado no quadro do tiro (allyAimFrame);
+       partícula de flash só de reserva sem a folha carregada */
+    if (!spriteReady("ally_aim"))
+      spawnParticle(amx, amy, "flash",
+                    { size: t.level === 2 ? 20 : 13, ang: t.ang, ttl: 0.075 });
+    var smokeN = t.level === 2 ? 2 : 1;
     for (var sm = 0; sm < smokeN; sm++) {
       var drift = (Math.random() - 0.5) * 16;
       spawnParticle(amx + Math.cos(t.ang) * (4 + sm * 3),
@@ -4044,7 +4270,7 @@ function buildTray() {
       ? "Soldado aliado — pistola → calibre 12 → submetralhadora"
       : s.name + " — " + s.desc;
     card.innerHTML = (kind === "ally"
-        ? '<span class="ic"><img src="assets/sprites/aliado-novo-icon.png" alt=""></span>'
+        ? '<span class="ic"><img src="assets/sprites/aliado-apontando-icon.png" alt=""></span>'
         : '<span class="ic">' + TRAY_ICONS[kind] + '</span>') +
       '<span class="nm">' + TRAY_NAMES[kind] + '</span>' +
       '<span class="ct">' + COIN_SVG + s.cost + '</span>';
