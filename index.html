@@ -670,8 +670,8 @@
     <div class="card">
       <h2>COMO JOGAR</h2>
       <p>Os soldados e tanques inimigos vêm pela estrada de terra até a sua torre. Não deixe eles chegarem!</p>
-      <div class="how-row"><div class="ic">👆</div><span>Na <b>Estrada da Vila</b>, o mapa é bem maior que a tela: <b>arraste o mapa com o dedo para os lados, para cima e para baixo</b> para percorrer a vila inteira (ou toque no <b>minimapa</b> no canto). Arraste a defesa da barra inferior e solte ao lado da estrada (as áreas de construção são invisíveis no mapa: só o <b>ponto onde você vai soltar</b> fica <b>verde</b> se pode e <b>vermelho</b> se não pode) — encostando o dedo na borda da tela, a câmera acompanha o arraste. Nas demais fases, toque num <b>círculo marcado</b> no chão.</span></div>
-      <div class="how-row"><div class="ic">🪖</div><span><b>Tomás</b> é o <b>primeiro soldadinho</b>: arraste ele da barra inferior e solte ao lado da estrada, onde o ponto ficar <b>verde</b>. Depois toque nele para fazer <b>upgrade</b> (pistola → calibre 12 → submetralhadora). Não há herói já posicionado — quem posiciona é você.</span></div>
+      <div class="how-row"><div class="ic">👆</div><span>Na <b>Estrada da Vila</b>, o mapa é bem maior que a tela: <b>arraste o mapa com o dedo para os lados, para cima e para baixo</b> para percorrer a vila inteira (ou toque no <b>minimapa</b> no canto). Arraste a defesa da barra inferior e solte numa <b>terrinha</b> — as clareiras de terra batida dos <b>dois lados da estrada</b> (o ponto onde você vai soltar fica <b>verde</b> se pode e <b>vermelho</b> se não pode) — encostando o dedo na borda da tela, a câmera acompanha o arraste. Nas demais fases, toque num <b>círculo marcado</b> no chão.</span></div>
+      <div class="how-row"><div class="ic">🪖</div><span><b>Tomás</b> é o <b>primeiro soldadinho</b>: arraste ele da barra inferior e solte numa <b>terrinha</b> ao lado da estrada, onde o ponto ficar <b>verde</b>. Ele mira e atira sozinho, virando o corpo p/ o inimigo. Depois toque nele para fazer <b>upgrade</b> (pistola → calibre 12 → submetralhadora). Não há herói já posicionado — quem posiciona é você.</span></div>
       <div class="how-row"><div class="ic">🔫</div><span><b>Demais soldados aliados</b> (Estrada da Vila) — arraste da barra inferior depois do Tomás; começam de <b>pistola</b>. Evolui p/ <b>calibre 12</b> e depois <b>submetralhadora</b>, mas cada evolução exige muito ouro, onda avançada, abates dele e tempo de treinamento. Toque nele p/ ver os requisitos. Nas demais fases, a metralhadora continua nos círculos.</span></div>
       <div class="how-row"><div class="ic">💥</div><span><b>Canhão antitanque</b> — lento, mas perfura blindagem.</span></div>
       <div class="how-row"><div class="ic">🎯</div><span><b>Morteiro</b> — explode em área e pega grupos juntos.</span></div>
@@ -888,17 +888,25 @@ var FASE_1 = {
      largo (340x190) cabe metralhadora/canhão com folga. Os dois
      últimos ficam ao lado da reta final, visíveis já na abertura
      na base, p/ o primeiro arraste do Tomás ter onde pousar. */
+  /* TERRINHAS dos DOIS lados da estrada: 12 clareiras de
+     terra batida alternando esquerda/direita ao longo de
+     todo o trajeto, coladas na pista (centro a ~210-255 do
+     eixo, dentro do alcance do soldado) e desenhadas no mapa
+     (drawTerrinhas) — é nelas que a defesa se posiciona,
+     sempre de frente e em pé, nunca de cabeça p/ baixo. */
   sectors: [
-    { x: 0.205, y: 0.205, w: 300, h: 170, rot: 1.35 },
-    { x: 0.615, y: 0.160, w: 300, h: 170, rot: 0.45 },
-    { x: 0.185, y: 0.385, w: 300, h: 170, rot: 0.20 },
-    { x: 0.800, y: 0.305, w: 280, h: 160, rot: 0.55 },
-    { x: 0.675, y: 0.475, w: 340, h: 190, rot: 1.10 },
-    { x: 0.520, y: 0.475, w: 280, h: 160, rot: 0.85 },
-    { x: 0.295, y: 0.625, w: 320, h: 180, rot: 1.20 },
-    { x: 0.760, y: 0.665, w: 300, h: 170, rot: 0.30 },
+    { x: 0.595, y: 0.100, w: 300, h: 175, rot: 1.25 },
+    { x: 0.305, y: 0.110, w: 300, h: 175, rot: 1.30 },
+    { x: 0.225, y: 0.215, w: 320, h: 190, rot: 1.35 },
+    { x: 0.478, y: 0.225, w: 300, h: 175, rot: 0.95 },
+    { x: 0.385, y: 0.363, w: 300, h: 175, rot: 0.55 },
+    { x: 0.680, y: 0.295, w: 300, h: 175, rot: 0.55 },
+    { x: 0.710, y: 0.470, w: 340, h: 190, rot: 1.10 },
+    { x: 0.641, y: 0.516, w: 300, h: 175, rot: 0.85 },
+    { x: 0.402, y: 0.615, w: 320, h: 180, rot: 1.20 },
+    { x: 0.600, y: 0.691, w: 300, h: 175, rot: 1.05 },
     { x: 0.350, y: 0.755, w: 340, h: 190, rot: 1.45 },
-    { x: 0.660, y: 0.755, w: 320, h: 180, rot: 1.20 }
+    { x: 0.602, y: 0.745, w: 320, h: 180, rot: 1.20 }
   ],
   waveData: [
     { enemies: [{ type: "soldier", count: 8, interval: 1.1 }] },
@@ -936,6 +944,14 @@ var SPRITES = {
      é desenhada na mão apontando p/ o alvo (drawAllyWeapon) e
      o cartão/arraste usam a mesma arte em aliado-novo-icon.png */
   ally:        { src: "./assets/sprites/aliado-novo-sem-pistola.png", fw: 330, fh: 512,
+                 anims: { weapon: 0 } },
+  /* defensor SEMPRE DE FRENTE: mesma arte do soldado aliado
+     com os braços removidos e a farda reconstruída — os
+     braços são desenhados articulados por cima (ombro,
+     cotovelo e mão com mira contínua), então ele mira e
+     atira virando o corpo aos poucos, nunca de costas,
+     nunca de cabeça p/ baixo e nunca de uma vez */
+  ally_front:  { src: "./assets/sprites/aliado-frente-base.webp", fw: 355, fh: 768,
                  anims: { weapon: 0 } },
   /* o mesmo soldado em postura parada de tiro, de costas
      (mirando p/ cima da tela) e de perfil p/ a direita
@@ -1183,7 +1199,7 @@ function placementCheck(x, y, kind) {
       ? "Perto demais da fortaleza."
       : "Sobre a estrada não dá — solte ao lado dela." };
   if (!sectorAt(x, y))
-    return { ok: false, reason: "Aqui não dá — procure um ponto verde ao lado da estrada." };
+    return { ok: false, reason: "Aqui não dá — solte numa terrinha ao lado da estrada." };
   var rMine = placementRingR(kind);
   for (var i = 0; i < G.towers.length; i++) {
     var t = G.towers[i];
@@ -1205,7 +1221,7 @@ var PATHS = {
 };
 var LEVELS = [
   { name: "Estrada da Vila",   path: "A", waves: 5,  coins: 180, tint: "dia",   recruits: 4,
-    intro: "A vila foi incendiada. Arraste o Tomás p/ ao lado da estrada e segure até a base." },
+    intro: "A vila foi incendiada. Arraste o Tomás p/ uma terrinha ao lado da estrada e segure até a base." },
   { name: "Ponte Quebrada",    path: "A", waves: 6,  coins: 195, tint: "dia",   recruits: 6,
     intro: "Quatro vizinhos se juntaram a Tomás. Batedores rápidos e o primeiro tanque se aproximam!" },
   { name: "Campo de Trigo",    path: "B", waves: 6,  coins: 210, tint: "tarde", recruits: 8,
@@ -1342,13 +1358,16 @@ function newGame(levelIdx) {
      da pista diante da fortaleza, com as clareiras dos dois
      lados visíveis p/ já soltar o Tomás (fitCanvas acerta a
      altura e o clamp segura no fundo do mundo) */
-  CAM.x = 0.505 * W - CAM.viewW / 2; CAM.y = H;
+  /* abre mostrando as DUAS terrinhas da reta final (uma de
+     cada lado da estrada) e a fortaleza embaixo: o primeiro
+     arraste do Tomás já tem onde pousar sem caçar o mapa */
+  CAM.x = 0.475 * W - CAM.viewW / 2; CAM.y = 0.615 * H;
   cv.classList.toggle("pannable", levelIdx === 0);
   $("tower-tray").classList.toggle("on", levelIdx === 0);
   paused = false; speedMul = 1;
   updateSpeedBtn(); updateHUD(); updateWaveBtn();
   setHint(levelIdx === 0
-    ? "Na base · arraste o mapa ↔ ↕ · solte o Tomás onde ficar verde"
+    ? "Na base · arraste o mapa ↔ ↕ · solte o Tomás numa terrinha"
     : "Toque num círculo no chão para construir uma defesa.");
   showBanner("FASE " + (levelIdx + 1) + " — " + lv.name.toUpperCase(), lv.intro, 4200);
 }
@@ -1395,12 +1414,107 @@ function roadAimAng(x, y) {
    (calçamento, terra, bordas gastas, casas afastadas) — o fundo
    é só a imagem, sem nenhuma faixa desenhada por cima. Se ela
    ainda não carregou, repinta quando chegar. */
+/* TERRINHAS de posicionamento dos dois lados da estrada:
+   clareira de terra batida com borda irregular fundindo no
+   terreno, grão de terra, pedrinhas, tufos de grama na
+   borda e pegadas — demarcação visível de onde a defesa
+   pode ficar, dos dois lados, sem anel nem cor de jogo. */
+function drawTerrinhas(g, bw, bh) {
+  var k = bw / 1800; /* mundo 1800x3200 -> fundo */
+  FASE_1.sectors.forEach(function (s, idx) {
+    var cx = s.x * bw, cy = s.y * bh;
+    var rx = s.w / 2 * k, ry = s.h / 2 * k;
+    var seed = 11 + idx * 37;
+    var r = rng(seed * 7919);
+    function blob(scale) {
+      g.beginPath();
+      for (var i = 0; i <= 40; i++) {
+        var a = i / 40 * Math.PI * 2;
+        var e = sectorEdge({ seed: seed }, a) * scale;
+        var px = Math.cos(a) * rx * e, py = Math.sin(a) * ry * e;
+        if (i === 0) g.moveTo(px, py); else g.lineTo(px, py);
+      }
+      g.closePath();
+    }
+    g.save();
+    g.translate(cx, cy); g.rotate(s.rot);
+    /* sombra macia da clareira assentando no terreno */
+    g.save(); g.translate(3 * k * 2, 5 * k * 2);
+    blob(1.04); g.fillStyle = "rgba(43,34,18,.28)"; g.fill(); g.restore();
+    /* borda fundindo no terreno em camadas, sem contorno de carimbo */
+    blob(1.09); g.fillStyle = "rgba(110,88,54,.22)"; g.fill();
+    blob(1.05); g.fillStyle = "rgba(102,80,48,.38)"; g.fill();
+    blob(1.02); g.fillStyle = "rgba(96,74,44,.55)"; g.fill();
+    /* terra batida principal, tom da terrinha natural do mapa */
+    blob(1.0);
+    var grad = g.createRadialGradient(-rx * 0.25, -ry * 0.3, rx * 0.1,
+                                      0, 0, rx * 1.05);
+    grad.addColorStop(0, "rgba(184,148,102,.90)");
+    grad.addColorStop(0.62, "rgba(164,128,86,.88)");
+    grad.addColorStop(1, "rgba(140,106,68,.84)");
+    g.fillStyle = grad; g.fill();
+    /* miolo mais claro, gasto onde o soldado fica */
+    blob(0.62); g.fillStyle = "rgba(205,172,124,.45)"; g.fill();
+    /* grão de terra: pontinhos claros e escuros */
+    for (var i = 0; i < 340; i++) {
+      var a = r() * Math.PI * 2, d = Math.sqrt(r()) * 0.96;
+      var gx = Math.cos(a) * rx * d, gy = Math.sin(a) * ry * d;
+      g.fillStyle = r() < 0.5 ? "rgba(120,92,56,.35)"
+                              : "rgba(238,216,172,.40)";
+      g.beginPath();
+      g.ellipse(gx, gy, (0.7 + r() * 1.5) * k * 2, (0.5 + r() * 1.0) * k * 2,
+                r() * 3, 0, 7);
+      g.fill();
+    }
+    /* pedrinhas */
+    for (var j = 0; j < 15; j++) {
+      var a2 = r() * Math.PI * 2, d2 = 0.25 + Math.sqrt(r()) * 0.72;
+      var sx = Math.cos(a2) * rx * d2, sy = Math.sin(a2) * ry * d2;
+      g.fillStyle = "rgba(116,100,78,.75)";
+      g.beginPath();
+      g.ellipse(sx, sy, (1.1 + r() * 1.9) * k * 2, (0.8 + r() * 1.3) * k * 2,
+                r() * 3, 0, 7);
+      g.fill();
+      g.fillStyle = "rgba(235,226,205,.5)";
+      g.beginPath();
+      g.ellipse(sx - k, sy - k, (1 + r() * 1.6) * k * 2, k * 1.6, 0, 0, 7);
+      g.fill();
+    }
+    /* pegadas na terra, indo e voltando do posto */
+    g.fillStyle = "rgba(104,80,48,.40)";
+    for (var f = 0; f < 9; f++) {
+      var fx = -rx * 0.55 + f * rx * 0.13;
+      var fy = (f % 2 ? 1 : -1) * ry * 0.14 + Math.sin(f * 1.7 + seed) * ry * 0.1;
+      g.save(); g.translate(fx, fy); g.rotate(0.12);
+      g.beginPath(); g.ellipse(0, 0, 4.6 * k * 2, 2.2 * k * 2, 0, 0, 7); g.fill();
+      g.restore();
+    }
+    /* tufos de grama segurando a borda da clareira */
+    g.strokeStyle = "rgba(84,98,50,.48)"; g.lineCap = "round";
+    for (var t = 0; t < 30; t++) {
+      var ta = r() * Math.PI * 2;
+      var te = sectorEdge({ seed: seed }, ta) * (0.97 + r() * 0.09);
+      var tx = Math.cos(ta) * rx * te, ty = Math.sin(ta) * ry * te;
+      g.lineWidth = 1.0 * k * 2;
+      for (var b = -1; b <= 1; b++) {
+        g.beginPath(); g.moveTo(tx, ty);
+        g.quadraticCurveTo(tx + b * 2 * k * 2, ty - 3.4 * k * 2,
+                           tx + b * 3.4 * k * 2, ty - (4.6 + r() * 3.4) * k * 2);
+        g.stroke();
+      }
+    }
+    g.restore();
+  });
+}
 function paintBackground(levelIdx) {
   if (levelIdx === 0) {
     var c1 = document.createElement("canvas"); c1.width = 1152; c1.height = 2048;
     var g1 = c1.getContext("2d");
     g1.fillStyle = "#6d7a4a"; g1.fillRect(0, 0, c1.width, c1.height);
-    var paintImg = function () { g1.drawImage(fase1Img, 0, 0, c1.width, c1.height); };
+    var paintImg = function () {
+      g1.drawImage(fase1Img, 0, 0, c1.width, c1.height);
+      drawTerrinhas(g1, c1.width, c1.height);
+    };
     if (fase1Img.complete && fase1Img.naturalWidth) paintImg();
     else fase1Img.onload = paintImg;
     return c1;
@@ -1912,24 +2026,59 @@ var ALLY_ANCHOR_Y = 16, ALLY_SPRITE_ANCHOR_Y = 0.995;
    achatado + fileira baixa de sacos só na frente, p/ o soldado
    assentar no chão do posto (vale no fantasma do arraste e já
    posicionado). Baixa e terrosa: não vira anel nem plataforma. */
-function drawAllyBase(g, x, y) {
+function drawAllyBase(g, x, y, t) {
   var gy = y + ALLY_ANCHOR_Y; /* linha do chão sob as solas */
+  var aim = t && t.ang != null ? t.ang : -Math.PI / 2;
+  /* terra revirada do posto */
   g.fillStyle = "rgba(0,0,0,.26)";
-  g.beginPath(); g.ellipse(x, gy + 1.5, 24, 7, 0, 0, 7); g.fill();
-  g.fillStyle = "rgba(74,58,36,.50)";
-  g.beginPath(); g.ellipse(x, gy, 23, 7.4, 0, 0, 7); g.fill();
-  g.fillStyle = "rgba(101,80,48,.42)";
-  g.beginPath(); g.ellipse(x, gy - 0.8, 17.5, 5.2, 0, 0, 7); g.fill();
-  g.strokeStyle = "rgba(46,36,20,.35)"; g.lineWidth = 1;
-  g.beginPath(); g.ellipse(x, gy, 23, 7.4, 0, 0.15, Math.PI - 0.15); g.stroke();
-  for (var i = 0; i < 5; i++) {
-    var a = 0.35 + (i / 4) * (Math.PI - 0.7);
+  g.beginPath(); g.ellipse(x, gy + 1.5, 25, 7.4, 0, 0, 7); g.fill();
+  g.fillStyle = "rgba(122,96,60,.55)";
+  g.beginPath(); g.ellipse(x, gy, 24, 7.8, 0, 0, 7); g.fill();
+  g.fillStyle = "rgba(150,120,78,.50)";
+  g.beginPath(); g.ellipse(x, gy - 0.8, 18, 5.6, 0, 0, 7); g.fill();
+  /* pegadas em volta das botas */
+  g.fillStyle = "rgba(84,64,38,.45)";
+  [[-13, 3, 0.4], [12, 4, -0.3], [-7, 6, 0.9], [8, 6.5, -0.8]].forEach(function (f) {
+    g.save(); g.translate(x + f[0], gy + f[1]); g.rotate(f[2]);
+    g.beginPath(); g.ellipse(0, 0, 3.6, 1.7, 0, 0, 7); g.fill(); g.restore();
+  });
+  /* fileira de sacos de areia na frente, virada p/ onde ele mira */
+  for (var i = 0; i < 7; i++) {
+    var a = aim + (i / 6 - 0.5) * 1.9;
+    var bx = x + Math.cos(a) * 26, by = gy + Math.sin(a) * 9.5 - 1;
+    g.save(); g.translate(bx, by); g.rotate(a + Math.PI / 2);
+    g.fillStyle = i % 2 ? "#8f7f5c" : "#a08d64";
+    g.strokeStyle = "rgba(70,58,38,.55)"; g.lineWidth = 0.8;
+    g.beginPath(); g.ellipse(0, 0, 6.0, 3.3, 0, 0, 7); g.fill(); g.stroke();
+    g.strokeStyle = "rgba(70,58,38,.35)";
+    g.beginPath(); g.moveTo(-4.5, 0); g.lineTo(4.5, 0); g.stroke();
+    g.restore();
+  }
+  /* caixa de munição e cantil do lado do posto */
+  var side = Math.cos(aim) >= 0 ? -1 : 1;
+  g.save(); g.translate(x + side * 24, gy + 3);
+  g.fillStyle = "#6e5c3a"; roundRect(g, -7, -6, 14, 8, 1.4); g.fill();
+  g.fillStyle = "#8a7648"; g.fillRect(-7, -6, 14, 2.6);
+  g.strokeStyle = "rgba(40,30,16,.6)"; g.lineWidth = 0.9;
+  roundRect(g, -7, -6, 14, 8, 1.4); g.stroke();
+  g.fillStyle = "#c8a24a";
+  [-4, -1.4, 1.2, 3.8].forEach(function (ox) { g.fillRect(ox, -8.4, 1.7, 3); });
+  g.restore();
+  g.save(); g.translate(x - side * 23, gy + 3);
+  g.fillStyle = "#5c6e3e";
+  g.beginPath(); g.ellipse(0, -2.4, 3.4, 4.4, 0, 0, 7); g.fill();
+  g.fillStyle = "#47542e"; g.fillRect(-1.4, -8, 2.8, 2.4);
+  g.restore();
+  /* cápsulas gastas acumulando no chão do posto */
+  var shots = t && t.shots ? Math.min(t.shots, 22) : 0;
+  for (var c = 0; c < shots; c++) {
+    var ca = c * 2.39996, cr = 6 + (c % 5) * 2.6;
     g.save();
-    g.translate(x + Math.cos(a) * 18.5, gy + Math.sin(a) * 5.6);
-    g.rotate(a + Math.PI / 2);
-    g.fillStyle = i % 2 ? "#8f7f5c" : "#9d8c66";
-    g.strokeStyle = "rgba(70,58,38,.5)"; g.lineWidth = 0.8;
-    g.beginPath(); g.ellipse(0, 0, 6.4, 3.4, 0, 0, 7); g.fill(); g.stroke();
+    g.translate(x + side * 11 + Math.cos(ca) * cr * 0.7,
+                gy + 3.5 + Math.sin(ca) * cr * 0.32);
+    g.rotate(ca);
+    g.fillStyle = c % 4 === 3 ? "#9e2f24" : "#c8a24a";
+    g.fillRect(-1.9, -0.8, 3.8, 1.6);
     g.restore();
   }
 }
@@ -1956,7 +2105,7 @@ function allyFlip(face, ang, cur) {
 function updateAllyFlip(t, dt) {
   var want = allyFlip(allyFace(t), t.ang, t.flipCur) ? -1 : 1;
   if (t.flipCur == null) t.flipCur = want;
-  else t.flipCur += clamp(want - t.flipCur, -dt * 14, dt * 14);
+  else t.flipCur += clamp(want - t.flipCur, -dt * 4.2, dt * 4.2); /* vira aos poucos, passando de frente */
   /* virada do corpo apontando (folha aliado-apontando): o
      espelho caminha de um lado p/ o outro passando estreito
      pelo perfil, sem trocar de lado num frame só */
@@ -2045,7 +2194,7 @@ function drawAllyWeapon(g, t, wid, hgt, flip, kx, ky, view) {
 function drawAllyLegacy(g, t) {
   var x = t.x, y = t.y;
   /* trincheira discreta + sombra de contato sob os pés */
-  drawAllyBase(g, x, y);
+  drawAllyBase(g, x, y, t);
   g.fillStyle = "rgba(0,0,0,.34)";
   g.beginPath(); g.ellipse(x, y + ALLY_ANCHOR_Y - 0.5, 13, 4.4, 0, 0, 7); g.fill();
   var face = allyFace(t), view = ALLY_VIEWS[face];
@@ -2190,6 +2339,8 @@ function allyAimShownAng(t) {
    recuo), já com a escala 1.28 da Fase 1 em torno do chão
    do posto: clarão, fumaça e traçante nascem no cano real */
 function allyMuzzle(t) {
+  if (SPRITES.ally_front && SPRITES.ally_front.ready)
+    return allyMuzzleFront(t);
   var dsp = SPRITES.ally_dir;
   if (dsp && dsp.ready) {
     /* boca do cano da pose da direção atual, com o mesmo
@@ -2282,7 +2433,7 @@ function drawAllyEvoWeapon(g, t, wid, hgt, hx, hy, native) {
    no mesmo instante do clarão. */
 function drawAllyDir(g, t, sp) {
   var x = t.x, y = t.y;
-  drawAllyBase(g, x, y);
+  drawAllyBase(g, x, y, t);
   var hgt = ALLY_DIR.hgt, wid = hgt * sp.fw / sp.fh;
   var recoil = t.recoil > 0 ? t.recoil : 0;
   var dv = allyDirView(t), v = dv.view;
@@ -2334,55 +2485,284 @@ function drawAllyDir(g, t, sp) {
     g.fillStyle = "#ffe9a8"; g.fillText(txt, x, y - 101);
   }
 }
-function drawAlly(g, t) {
-  var dsp = SPRITES.ally_dir;
-  if (dsp && dsp.ready) { drawAllyDir(g, t, dsp); return; }
-  var sp = SPRITES.ally_aim;
+
+/* ---- DEFENSOR SEMPRE DE FRENTE, braço articulado ----
+   Corpo de frente p/ quem olha (nunca de costas, nunca de
+   cabeça p/ baixo), virando AOS POUCOS pelo espelho suave
+   quando o alvo troca de lado. Os braços são desenhados
+   articulados (ombro-cotovelo-mão, IK de dois ossos) sobre
+   a arte sem braços: a mão da arma acompanha a mira
+   contínua em qualquer direção — esquerda, direita, cima
+   ou baixo — com tronco torcendo, peso mudando de pé,
+   respiração, agachada ao mirar e tranco do recuo.
+   Calibre 12 e submetralhadora são seguradas com as DUAS
+   mãos (gatilho + telha/punho de bombeamento ou empunhadura
+   da frente); a 12 ainda bombeia a telha e ejeta a cápsula
+   vermelha depois do tiro. */
+var ALLY_FRONT = { hgt: 82, anchorFx: 0.42, groundFy: 0.995,
+  gunSh: [0.17, 0.24], supSh: [0.72, 0.27], hipFy: 0.52, neckFy: 0.205 };
+function allyLocal(fx, fy, wid, hgt) {
+  return { x: (fx - ALLY_FRONT.anchorFx) * wid,
+           y: -(ALLY_FRONT.groundFy - fy) * hgt };
+}
+function lerpAng(a, b, t) { return a + angDiff(b, a) * t; }
+/* geometria da mira no espaço local (antes do espelho):
+   ombros, mão do gatilho, mão de apoio, ângulo da arma e
+   boca do cano — o desenho e o clarão usam a MESMA conta */
+function allyGunGeom(t) {
+  var sp = SPRITES.ally_front;
+  var hgt = ALLY_FRONT.hgt * (t.scaleK || 1);
+  var wid = hgt * (sp && sp.ready ? sp.fw / sp.fh : 355 / 768);
+  var flipK = t.flipCur == null
+    ? (Math.cos(t.ang) > 0.12 ? -1 : 1) : clamp(t.flipCur, -1, 1);
+  if (Math.abs(flipK) < 0.10) flipK = flipK < 0 ? -0.10 : 0.10;
+  var flipSign = flipK < 0 ? -1 : 1;
+  /* mira no espaço local: espelhado, o eixo x inverte */
+  var la = Math.atan2(Math.sin(t.ang), flipSign * Math.cos(t.ang));
+  var readyK = t.readyK == null ? 0.75 : clamp(t.readyK, 0, 1);
+  var recoil = t.recoil > 0 ? t.recoil : 0;
+  var kick = recoil * (t.level === 2 ? 6.4 : (t.level >= 3 ? 3.0 : 4.2));
+  var climb = recoil * (t.level === 2 ? 0.17 : (t.level >= 3 ? 0.07 : 0.11));
+  var wa = lerpAng(0.92, la, readyK) -
+           (Math.cos(la) < 0 ? -1 : 1) * climb * readyK;
+  var gunSh = allyLocal(ALLY_FRONT.gunSh[0], ALLY_FRONT.gunSh[1], wid, hgt);
+  var supSh = allyLocal(ALLY_FRONT.supSh[0], ALLY_FRONT.supSh[1], wid, hgt);
+  var reach = t.crew ? 24
+    : (t.level === 2 ? 20 : (t.level >= 3 ? 18.5 : 27));
+  reach = lerp(19, reach, readyK) - kick * 0.55;
+  var hand = { x: gunSh.x + Math.cos(wa) * reach,
+               y: gunSh.y + Math.sin(wa) * reach };
+  /* mão de apoio: na telha da 12 / empunhadura da submetra,
+     deslizando p/ trás e p/ frente no bombeamento da 12 */
+  var pumpSlide = 0;
+  if (t.level === 2 && t.pumpT > 0) {
+    var pp = clamp(1 - t.pumpT / 0.42, 0, 1);
+    pumpSlide = -6.5 * Math.sin(Math.PI * pp);
+  }
+  var gripDist = t.level === 2 ? 15.5 + pumpSlide
+               : (t.level >= 3 ? 12.5 : 0);
+  var supHand = gripDist > 0
+    ? { x: hand.x + Math.cos(wa) * gripDist,
+        y: hand.y + Math.sin(wa) * gripDist + 1.6 }
+    : null;
+  var barrel = t.crew ? 0
+    : (t.level === 2 ? 35 : (t.level >= 3 ? 27 : 13.5));
+  var muzzle = { x: hand.x + Math.cos(wa) * barrel,
+                 y: hand.y + Math.sin(wa) * barrel };
+  return { hgt: hgt, wid: wid, flipK: flipK, flipSign: flipSign,
+           la: la, wa: wa, readyK: readyK, recoil: recoil, kick: kick,
+           gunSh: gunSh, supSh: supSh, hand: hand, supHand: supHand,
+           muzzle: muzzle, barrel: barrel, pumpSlide: pumpSlide };
+}
+function allyMuzzleFront(t) {
+  var gm = allyGunGeom(t);
+  var dsc = (G && G.level === 0) ? 1.28 : 1;
+  return { x: t.x + gm.flipK * gm.muzzle.x * dsc,
+           y: t.y + ALLY_ANCHOR_Y + gm.muzzle.y * dsc };
+}
+/* braço articulado: manga larga afunilando, dobra do
+   cotovelo p/ baixo, punho e mão — desenhado em camadas
+   (contorno, tecido, luz) p/ casar com a arte pintada */
+function drawArmIK(g, S, H, bend, sleeveW) {
+  var L1 = 15.8, L2 = 15.8;
+  var dx = H.x - S.x, dy = H.y - S.y;
+  var d = clamp(Math.hypot(dx, dy), 4, L1 + L2 - 0.6);
+  var ux = dx / (Math.hypot(dx, dy) || 1), uy = dy / (Math.hypot(dx, dy) || 1);
+  var a = (L1 * L1 - L2 * L2 + d * d) / (2 * d);
+  var h = Math.sqrt(Math.max(0, L1 * L1 - a * a));
+  /* cotovelo sempre p/ baixo/fora, como braço de verdade */
+  var px = -uy * bend, py = ux * bend;
+  if (py < 0.25) { px = -px; py = -py; }
+  var E = { x: S.x + ux * a + px * h, y: S.y + uy * a + py * h };
+  g.lineCap = "round"; g.lineJoin = "round";
+  function seg(P, Q, w, style) {
+    g.strokeStyle = style; g.lineWidth = w;
+    g.beginPath(); g.moveTo(P.x, P.y); g.lineTo(Q.x, Q.y); g.stroke();
+  }
+  /* ombro */
+  g.fillStyle = "#5a663c";
+  g.beginPath(); g.ellipse(S.x, S.y, sleeveW * 0.78, sleeveW * 0.72, 0, 0, 7); g.fill();
+  seg(S, E, sleeveW + 2.2, "#39412a");
+  seg(S, E, sleeveW, "#626f42");
+  seg({ x: S.x, y: S.y - sleeveW * 0.22 }, { x: E.x, y: E.y - sleeveW * 0.18 },
+      sleeveW * 0.42, "#7a8752");
+  seg(E, H, sleeveW * 0.82 + 2, "#39412a");
+  seg(E, H, sleeveW * 0.82, "#5c693e");
+  seg({ x: E.x, y: E.y - sleeveW * 0.16 }, { x: H.x, y: H.y - sleeveW * 0.14 },
+      sleeveW * 0.34, "#75824e");
+  /* dobra do cotovelo + punho da manga */
+  g.strokeStyle = "rgba(40,46,28,.65)"; g.lineWidth = 1.3;
+  g.beginPath(); g.arc(E.x, E.y, sleeveW * 0.34, 0, 7); g.stroke();
+  var cuff = { x: H.x - ux * 3.2, y: H.y - uy * 3.2 };
+  seg(cuff, H, sleeveW * 0.86, "#4c5834");
+  return E;
+}
+function drawHandGrip(g, H, wa) {
+  g.save(); g.translate(H.x, H.y); g.rotate(wa);
+  g.fillStyle = "#c9976b";
+  g.beginPath(); g.ellipse(0.4, 0.6, 3.0, 2.4, 0.3, 0, 7); g.fill();
+  g.fillStyle = "#b5855a";
+  [-1.6, 0, 1.6].forEach(function (ox) {
+    g.beginPath(); g.ellipse(ox + 0.6, 2.2, 1.15, 1.7, 0.25, 0, 7); g.fill();
+  });
+  g.fillStyle = "rgba(90,58,34,.55)";
+  g.beginPath(); g.ellipse(-1.8, -0.8, 1.5, 1.1, 0.4, 0, 7); g.fill();
+  g.restore();
+}
+/* arma na mão, no eixo da mira: pistolinha, calibre 12 com
+   telha de bombeamento ou submetralhadora de carregador curvo */
+function drawAllyGun(g, t, gm) {
+  var H = gm.hand, wa = gm.wa;
+  g.save(); g.translate(H.x, H.y); g.rotate(wa);
+  g.lineCap = "round"; g.lineJoin = "round";
+  if (t.level === 2) { /* calibre 12 */
+    g.fillStyle = "#5d4026"; /* coronha no ombro */
+    g.beginPath(); g.moveTo(-15, 2.6); g.lineTo(-4, -1); g.lineTo(-4, 3.2);
+    g.quadraticCurveTo(-11, 6.4, -15, 5.8); g.closePath(); g.fill();
+    g.fillStyle = "#2b2d2a"; roundRect(g, -5, -2.7, 13, 5.4, 1.4); g.fill();
+    g.fillStyle = "#454a50"; g.fillRect(-5, -2.7, 13, 1.4);
+    g.fillStyle = "#1f2126"; g.fillRect(7, -2.2, 27, 3.3); /* cano */
+    g.fillStyle = "#3a3d42"; g.fillRect(7, -2.2, 27, 1.1);
+    g.fillStyle = "#2b2d2a"; g.fillRect(8, 1.5, 22, 1.9); /* tubo */
+    /* telha/punho de bombeamento de madeira (a mão de apoio
+       segura aqui e desliza no bombeamento) */
+    var px = 10.5 + gm.pumpSlide;
+    g.fillStyle = "#7a5a32"; roundRect(g, px, 0.2, 10, 4.4, 1.8); g.fill();
+    g.strokeStyle = "rgba(52,36,16,.7)"; g.lineWidth = 0.9;
+    [2, 4.4, 6.8].forEach(function (ox) {
+      g.beginPath(); g.moveTo(px + ox, 0.6); g.lineTo(px + ox, 4.2); g.stroke();
+    });
+    g.fillStyle = "#14161a"; g.fillRect(33.4, -2.7, 2.6, 4.4); /* boca */
+    g.fillStyle = "#4a3b28"; /* empunhadura do gatilho */
+    g.beginPath(); g.moveTo(-3.4, 2.4); g.lineTo(1.6, 2.4);
+    g.lineTo(0.2, 8.6); g.lineTo(-4.4, 7.8); g.closePath(); g.fill();
+  } else if (t.level >= 3) { /* submetralhadora */
+    g.fillStyle = "#33363a"; roundRect(g, -13, -1.9, 9, 3.8, 1.2); g.fill();
+    g.fillStyle = "#24262a"; roundRect(g, -5, -2.8, 20, 5.6, 1.4); g.fill();
+    g.fillStyle = "#3c4046"; g.fillRect(-5, -2.8, 20, 1.6);
+    g.fillStyle = "#1a1c20"; g.fillRect(15, -1.6, 11, 2.9); /* cano */
+    g.fillStyle = "#14161a"; g.fillRect(25.4, -2, 2.2, 3.8);
+    g.fillStyle = "#2b2d2a"; /* carregador curvo */
+    g.beginPath(); g.moveTo(5, 2.6); g.quadraticCurveTo(6.6, 10.4, 10.6, 12.8);
+    g.lineTo(14, 10.2); g.quadraticCurveTo(11, 6.8, 10.2, 2.6);
+    g.closePath(); g.fill();
+    g.fillStyle = "#4a3b28"; roundRect(g, -4.2, 2.4, 4.4, 6.8, 1.4); g.fill();
+    g.fillStyle = "#33363a"; roundRect(g, 11.4, 1.8, 4.6, 4.6, 1.2); g.fill();
+  } else { /* pistolinha inicial */
+    g.fillStyle = "#22242a"; roundRect(g, -2.6, -2.4, 15.5, 3.7, 1.1); g.fill();
+    g.fillStyle = "#4a5058"; g.fillRect(-2.6, -2.4, 15.5, 1.2);
+    g.fillStyle = "#14161a"; g.fillRect(12.2, -2.1, 2.2, 3.1); /* boca */
+    g.fillStyle = "#33363a"; g.fillRect(1.6, 1.3, 8.6, 1.8);
+    g.fillStyle = "#5d4026"; /* cabo de madeira */
+    g.beginPath(); g.moveTo(-3, 1); g.lineTo(2.2, 1); g.lineTo(0.8, 8.8);
+    g.lineTo(-4, 8); g.closePath(); g.fill();
+    g.strokeStyle = "rgba(30,20,10,.6)"; g.lineWidth = 0.8;
+    g.beginPath(); g.moveTo(-2.4, 4.4); g.lineTo(1.6, 4.4); g.stroke();
+  }
+  g.restore();
+}
+function drawAllyFront(g, t) {
+  var sp = SPRITES.ally_front;
   if (!sp || !sp.ready) { drawAllyLegacy(g, t); return; }
   var x = t.x, y = t.y;
-  drawAllyBase(g, x, y);
-  var hgt = ALLY_AIM.hgt, wid = hgt * sp.fw / sp.fh;
-  var recoil = t.recoil > 0 ? t.recoil : 0;
-  var tr = allyAimTransform(t);
-  /* sombra de contato alongada no eixo do cano desenhado:
-     gira junto, amarrando o soldado no chão do posto */
+  if (!t.crew) drawAllyBase(g, x, y, t);
+  var gm = allyGunGeom(t);
+  var hgt = gm.hgt, wid = gm.wid;
+  var recoil = gm.recoil, readyK = gm.readyK;
+  var phase = t.idlePhase == null ? (x * 0.37 + y * 0.11) : t.idlePhase;
+  var breath = Math.sin(timeNow * 1.7 + phase);
+  /* sombra de contato sob as botas */
+  g.fillStyle = "rgba(0,0,0,.34)";
+  g.beginPath();
+  g.ellipse(x, y + ALLY_ANCHOR_Y - 0.5, 17 * (t.scaleK || 1),
+            5 * (t.scaleK || 1), 0, 0, 7);
+  g.fill();
   g.save();
-  g.translate(x, y + ALLY_ANCHOR_Y - 2);
-  g.rotate(allyAimShownAng(t));
-  g.fillStyle = "rgba(0,0,0,.26)";
-  g.beginPath(); g.ellipse(2, 8, 26, 8, 0, 0, 7); g.fill();
-  g.restore();
-  g.save();
-  g.translate(x, y + ALLY_AIM.pivotDy); /* pivô no quadril */
-  /* CORPO vira p/ apontar em qualquer direção: rotação
-     limitada + espelho suave p/ oeste (allyAimTransform),
-     com o tranco do recuo levantando um fio o cano */
-  g.rotate(tr.rot - (tr.sx < 0 ? -1 : 1) * recoil * 0.04);
-  g.scale(tr.sx, 1);
+  g.translate(x, y + ALLY_ANCHOR_Y); /* pivô nas solas */
+  /* peso mudando de pé + inclinação p/ o lado da mira +
+     tranco do recuo girando em torno das botas plantadas */
+  var weightX = Math.sin(timeNow * 0.55 + phase) * (1 - readyK * 0.6) * 0.9 +
+                Math.cos(t.ang) * readyK * 1.6 -
+                Math.cos(t.ang) * recoil * 2.2;
+  var lean = clamp(Math.cos(t.ang), -1, 1) * 0.05 * readyK -
+             Math.cos(t.ang) * recoil * 0.045;
+  g.translate(weightX, 0);
+  g.rotate(lean);
+  g.scale(gm.flipK, 1);
   if (t.trainT > 0) g.globalAlpha = 0.72;
-  /* recuo visível: corpo inteiro empurrado contra a mira,
-     no eixo do tiro (espelho já aplicado: vale p/ os dois
-     lados), voltando com o t.recoil em ~130ms */
-  g.translate(-recoil * 4.2, 0);
-  var frame = allyAimFrame(t);
-  g.drawImage(sp.img, frame * sp.fw, 0, sp.fw, sp.fh,
-              -ALLY_AIM.pivotFx * wid, -ALLY_AIM.pivotFy * hgt, wid, hgt);
-  drawAllyEvoWeapon(g, t, wid, hgt);
+  var crouch = readyK * 1.7 + recoil * (t.level === 2 ? 3.4 : 1.9);
+  var hipY = -(ALLY_FRONT.groundFy - ALLY_FRONT.hipFy) * hgt;
+  var neckY = -(ALLY_FRONT.groundFy - ALLY_FRONT.neckFy) * hgt;
+  function slice(fy0, fy1, dy, rot, pivotY) {
+    g.save();
+    if (rot) { g.translate(0, pivotY); g.rotate(rot); g.translate(0, -pivotY); }
+    g.drawImage(sp.img, 0, fy0 * sp.fh, sp.fw, (fy1 - fy0) * sp.fh,
+                -ALLY_FRONT.anchorFx * wid,
+                -(ALLY_FRONT.groundFy - fy0) * hgt + dy,
+                wid, (fy1 - fy0) * hgt);
+    g.restore();
+  }
+  /* mão de apoio solta (pistola): braço pendurado balançando
+     com a respiração, firmando na coxa ao atirar */
+  var supHang = { x: gm.supSh.x + 3.5 + breath * 0.7,
+                  y: gm.supSh.y + 27 - readyK * 3 };
+  if (!gm.supHand && !t.crew) drawArmIK(g, gm.supSh, supHang, 1, 7.2);
+  /* pernas plantadas (agachada comprime um fio) */
+  g.save(); g.scale(1, 1 - crouch / hgt * 0.45);
+  slice(0.50, 1.0, 0, 0, 0);
   g.restore();
-  if (t.trainT > 0) { /* treinamento da evolução: barra + tempo */
+  /* tronco torcendo p/ a mira, respirando e descendo na agachada */
+  var torsoRot = clamp(Math.cos(t.ang), -1, 1) * 0.045 * readyK -
+                 recoil * 0.05 * (Math.cos(t.ang) < 0 ? -1 : 1);
+  slice(0.13, 0.56, crouch + breath * 0.55, torsoRot, hipY);
+  /* cabeça acompanhando a mira, com o tranco do tiro */
+  var headRot = clamp(Math.cos(t.ang), -1, 1) * 0.07 * readyK -
+                recoil * 0.06 * (Math.cos(t.ang) < 0 ? -1 : 1) +
+                Math.sin(timeNow * 0.8 + phase) * 0.012 * (1 - readyK);
+  slice(0, 0.22, crouch + breath * 0.55, headRot, neckY);
+  /* braço de apoio segurando a telha/empunhadura (duas mãos) */
+  if (gm.supHand) {
+    var supH = { x: gm.supHand.x, y: gm.supHand.y + crouch * 0.4 };
+    drawArmIK(g, { x: gm.supSh.x, y: gm.supSh.y + crouch },
+              supH, 1, 7.2);
+  }
+  if (t.crew) {
+    /* tripulação do canhão/morteiro: as duas mãos nas alças,
+       corpo empurrando/abaixando com o recuo da peça */
+    var crewHand = { x: gm.hand.x, y: gm.hand.y + crouch * 0.4 };
+    drawArmIK(g, { x: gm.gunSh.x, y: gm.gunSh.y + crouch }, crewHand, -1, 7.6);
+    drawHandGrip(g, crewHand, gm.wa);
+    var crewHand2 = { x: gm.supSh.x + Math.cos(gm.wa) * 21,
+                      y: gm.supSh.y + Math.sin(gm.wa) * 21 + crouch * 0.4 };
+    drawArmIK(g, { x: gm.supSh.x, y: gm.supSh.y + crouch }, crewHand2, 1, 7.2);
+    drawHandGrip(g, crewHand2, gm.wa);
+  } else {
+    /* braço da arma mirando + arma + mão no cabo */
+    var gunH = { x: gm.hand.x, y: gm.hand.y + crouch * 0.4 };
+    var gmDraw = { hand: gunH, wa: gm.wa, pumpSlide: gm.pumpSlide };
+    drawArmIK(g, { x: gm.gunSh.x, y: gm.gunSh.y + crouch }, gunH, -1, 7.6);
+    drawAllyGun(g, t, gmDraw);
+    drawHandGrip(g, gunH, gm.wa);
+    if (gm.supHand) /* dedos por cima da telha/empunhadura */
+      drawHandGrip(g, { x: gm.supHand.x, y: gm.supHand.y + crouch * 0.4 }, gm.wa);
+  }
+  g.restore();
+  if (t.trainT > 0 && !t.crew) { /* treinamento da evolução */
     var total = t.trainTotal || 1, frac = clamp(1 - t.trainT / total, 0, 1);
     var w = 58;
     g.fillStyle = "rgba(10,10,8,.78)";
-    roundRect(g, x - w / 2 - 1.5, y - 59, w + 3, 9, 4.5); g.fill();
+    roundRect(g, x - w / 2 - 1.5, y - 82, w + 3, 9, 4.5); g.fill();
     g.fillStyle = "#f0b93e";
-    if (frac > 0) { roundRect(g, x - w / 2, y - 57.5, Math.max(5, w * frac), 6, 3); g.fill(); }
+    if (frac > 0) { roundRect(g, x - w / 2, y - 80.5, Math.max(5, w * frac), 6, 3); g.fill(); }
     g.font = "900 10.5px 'Segoe UI', sans-serif"; g.textAlign = "center";
     g.lineWidth = 3.4; g.strokeStyle = "rgba(20,16,8,.85)";
     var txt = "🎓 TREINANDO " + Math.ceil(t.trainT) + "s";
-    g.strokeText(txt, x, y - 64);
-    g.fillStyle = "#ffe9a8"; g.fillText(txt, x, y - 64);
+    g.strokeText(txt, x, y - 87);
+    g.fillStyle = "#ffe9a8"; g.fillText(txt, x, y - 87);
   }
 }
+function drawAlly(g, t) { drawAllyFront(g, t); }
+
 /* Tomás É o soldado aliado: uma pessoa só, uma aparência só.
    Desenha com o mesmo sprite pintado do soldado (drawAlly —
    mesma farda, mesmo capacete, arma evoluindo pistola →
@@ -2392,9 +2772,10 @@ function drawAlly(g, t) {
 function drawTomas(g, t) {
   drawAlly(g, t);
   g.font = "900 11px 'Segoe UI', sans-serif"; g.textAlign = "center";
-  g.lineWidth = 3.4; g.strokeStyle = "rgba(20,16,8,.85)";
-  g.strokeText("TOMÁS", t.x, t.y - 88);
-  g.fillStyle = "#ffe9a8"; g.fillText("TOMÁS", t.x, t.y - 88);
+  g.lineWidth = 3.4; g.lineJoin = "round";
+  g.strokeStyle = "rgba(20,16,8,.85)";
+  g.strokeText("TOMÁS", t.x, t.y - 84);
+  g.fillStyle = "#ffe9a8"; g.fillText("TOMÁS", t.x, t.y - 84);
 }
 function drawDefense(g, t) {
   var x = t.x, y = t.y;
@@ -2424,6 +2805,21 @@ function drawDefense(g, t) {
     g.beginPath(); g.ellipse(x, y + 5, 20, 13, 0, 0, 7); g.fill();
   }
   var recoil = t.recoil > 0 ? t.recoil * 5 : 0;
+  if (t.kind !== "ally") {
+    /* tripulação humana da peça: soldado de frente atrás da
+       arma, mãos nas alças, acompanhando a mira e o recuo */
+    if (!t.crewObj) t.crewObj = { kind: "ally", level: 1, crew: true,
+      trainT: 0, scaleK: 0.80, idlePhase: Math.random() * 6.28,
+      flipCur: null, readyK: 0.85, recoil: 0, ang: t.ang, x: x, y: y };
+    var co = t.crewObj;
+    var back = t.kind === "mortar" ? 22 : 26;
+    co.x = x - Math.cos(t.ang) * back + Math.cos(t.ang + Math.PI / 2) * 17;
+    co.y = y - Math.sin(t.ang) * back + Math.sin(t.ang + Math.PI / 2) * 17 - 6;
+    co.ang += angDiff(t.ang, co.ang) * 0.18;
+    co.recoil = t.recoil > 0 ? t.recoil : 0;
+    co.flipCur = Math.cos(co.ang) > 0.12 ? -1 : 1;
+    drawAllyFront(g, co);
+  }
   if (t.kind === "ally" && t.isTomas) {
     drawTomas(g, t);
   } else if (t.kind === "ally") {
@@ -3011,9 +3407,33 @@ function drawEnemyMarch(g, e, size, flash, gx, gy) {
   var tint = look.tint || (heavy ? "dark" : (scout ? "light" : null));
   var img = (tint && sp.tints && sp.tints[tint]) ? sp.tints[tint] : sp.img;
   var dy = ENEMY_MARCH.frameDy[frame] * hgt; /* pé de apoio no chão */
-  g.drawImage(img, frame * sp.fw, 0, sp.fw, sp.fh,
-              -ENEMY_MARCH.anchorFx * wid,
-              -ENEMY_MARCH.groundFy * hgt + dy, wid, hgt);
+  /* corpo vivo em fatias: pernas marcham no quadro, tronco
+     sobe-e-desce e rola p/ o pé de apoio, cabeça balança no
+     ritmo e estala p/ trás quando o tiro acerta (flinch) —
+     nada de boneco rígido deslizando */
+  var fl = e.flinch || 0;
+  var flDir = Math.cos(e.hitAng || 0) >= 0 ? 1 : -1;
+  var walkPh = e.walk || 0;
+  var torsoBob = -Math.abs(Math.sin(walkPh)) * hgt * 0.020 * (look.bob || 1);
+  var torsoSway = Math.sin(walkPh - 0.2) * size * 0.030 * (look.sway || 1);
+  var hipY2 = -hgt * 0.46, neckY2 = -hgt * 0.79;
+  function mslice(fy0, fy1, dx, dyy, rot, pivotY) {
+    g.save();
+    g.translate(dx, dyy);
+    if (rot) { g.translate(0, pivotY); g.rotate(rot); g.translate(0, -pivotY); }
+    g.drawImage(img, frame * sp.fw, fy0 * sp.fh, sp.fw, (fy1 - fy0) * sp.fh,
+                -ENEMY_MARCH.anchorFx * wid,
+                -ENEMY_MARCH.groundFy * hgt + dy + fy0 * hgt,
+                wid, (fy1 - fy0) * hgt);
+    g.restore();
+  }
+  mslice(0.50, 1.0, 0, 0, fl * 0.05 * flDir, 0); /* pernas */
+  mslice(0.13, 0.58, torsoSway - fl * 4.6 * flDir, torsoBob + fl * 1.6,
+         weight * 0.034 * (look.roll || 1) + fl * 0.16 * flDir, hipY2);
+  mslice(0, 0.21, torsoSway * 1.25 - fl * 6.2 * flDir,
+         torsoBob * 1.25 + fl * 2.2,
+         Math.sin(walkPh * 0.5 + (look.lean || 0) * 9) * 0.028 +
+         fl * 0.24 * flDir, neckY2);
   if (flash > 0 && sp.hit) {
     /* impacto: véu vermelho-escuro breve na silhueta do
        quadro inteiro — sem esbranquiçar, sem listra */
@@ -3180,52 +3600,119 @@ function drawEnemyMob(g, e) {
     label: e.type === "boss" ? "TANQUE DO COMANDO" : null
   }, null);
 }
-/* corpo abatido tombando: gira em torno dos pés (acelerando,
-   como quem cai), deita de lado no chão, fica um instante e
-   desvanece. A sombra alonga p/ o lado da queda. */
+
+/* MORTE NATURAL, sem tombar rígido pro lado:
+   1) o tiro empurra o corpo e o tronco torce (0-0,14s);
+   2) os joelhos dobram, o quadril desce, o tronco dobra
+      p/ frente e a cabeça pende (0,10-0,48s);
+   3) o corpo desaba acelerando p/ a direção da queda,
+      tronco na frente, pernas atrás, encurtando na
+      perspectiva do chão (0,42-0,92s);
+   4) bate no chão com poeira, quica um fio, uma perna
+      treme e assenta; o sangue espalha em poça irregular
+      sob o tronco enquanto ele fica ali. */
+function smoothK(t, a, b) {
+  var k = clamp((t - a) / (b - a), 0, 1);
+  return k * k * (3 - 2 * k);
+}
 function drawCorpse(g, cp) {
   var size = cp.size, groundY = cp.y + Math.round(size * 0.20);
-  var fall = clamp(cp.t / 0.45, 0, 1);
-  var ang = cp.dir * (Math.PI / 2 - 0.10) * fall * fall; /* acelera ao cair */
-  var fade = cp.t > cp.ttl - 0.6 ? clamp((cp.ttl - cp.t) / 0.6, 0, 1) : 1;
   var hgt = size * 1.08;
+  var fade = cp.t > cp.ttl - 0.7 ? clamp((cp.ttl - cp.t) / 0.7, 0, 1) : 1;
+  var fx = Math.cos(cp.fallAng), fy = Math.sin(cp.fallAng);
+  var side = fx >= 0 ? 1 : -1;
+  var kHit = smoothK(cp.t, 0, 0.14);
+  var kBuckle = smoothK(cp.t, 0.10, 0.48);
+  var kFallRaw = clamp((cp.t - 0.42) / 0.50, 0, 1);
+  var kFall = kFallRaw * kFallRaw * (0.55 + 0.45 * kFallRaw); /* acelera */
+  var landed = cp.t >= 0.92;
+  var bounce = landed
+    ? Math.abs(Math.sin((cp.t - 0.92) * 17)) * 3.2 *
+      Math.exp(-(cp.t - 0.92) * 6.5) : 0;
+  var twitch = (cp.t > 1.05 && cp.t < 1.55)
+    ? Math.sin((cp.t - 1.05) * 26) * 0.045 *
+      Math.exp(-(cp.t - 1.05) * 5) : 0;
+  var rotAmt = (0.52 + 0.48 * Math.abs(fx)) * (Math.PI / 2 - 0.10);
   g.save();
   g.globalAlpha = fade;
-  g.fillStyle = "rgba(0,0,0,0.38)";
+  /* sombra alongando p/ o lado da queda */
+  g.fillStyle = "rgba(0,0,0,0.18)";
   g.beginPath();
-  g.ellipse(cp.x + cp.dir * hgt * 0.42 * fall, groundY + 2,
-            size * (0.30 + 0.55 * fall), size * 0.12, 0, 0, 7);
+  g.ellipse(cp.x + fx * hgt * 0.34 * kFall, groundY + 2 + fy * 5 * kFall,
+            size * (0.28 + 0.46 * kFall), size * (0.10 + 0.04 * kFall),
+            fy * 0.35, 0, 7);
   g.fill();
-  /* sangue espalhando no chão sob o corpo caído, crescendo
-     devagar enquanto ele fica ali — um pouquinho, contido */
-  if (fall > 0.7) {
-    var poolK = clamp((cp.t - 0.45) / 0.9, 0, 1);
-    var poolX = cp.x + cp.dir * hgt * 0.48;
-    g.fillStyle = "rgba(110,18,16," + (0.5 * fade) + ")";
-    g.beginPath();
-    g.ellipse(poolX, groundY + 3, size * (0.15 + 0.23 * poolK),
-              size * (0.045 + 0.065 * poolK), 0, 0, 7);
-    g.fill();
-    g.fillStyle = "rgba(78,10,10," + (0.55 * fade) + ")";
-    g.beginPath();
-    g.ellipse(poolX, groundY + 3, size * (0.08 + 0.13 * poolK),
-              size * (0.028 + 0.04 * poolK), 0, 0, 7);
-    g.fill();
+  /* poça de sangue irregular sob o tronco, crescendo devagar */
+  var poolK = smoothK(cp.t, 0.55, 2.0);
+  if (poolK > 0) {
+    var poolX = cp.x + fx * hgt * 0.50, poolY = groundY + 3 + fy * 7;
+    var poolR = size * (0.13 + 0.30 * poolK);
+    [[poolR, "rgba(96,14,12,.62)"], [poolR * 0.66, "rgba(74,9,9,.68)"],
+     [poolR * 0.38, "rgba(52,5,6,.72)"]].forEach(function (layer) {
+      g.fillStyle = layer[1].replace(/[\d.]+\)$/, (parseFloat(layer[1].match(/[\d.]+\)$/)[0]) * fade) + ")");
+      g.beginPath();
+      for (var i = 0; i <= 28; i++) {
+        var a = i / 28 * Math.PI * 2;
+        var p0 = cp.pool ? cp.pool[Math.floor(i / 2) % 14] : 1;
+        var p1 = cp.pool ? cp.pool[(Math.floor(i / 2) + 1) % 14] : 1;
+        var rr = layer[0] * (p0 + (p1 - p0) * (i % 2) * 0.5);
+        var px = poolX + Math.cos(a) * rr;
+        var py = poolY + Math.sin(a) * rr * 0.42;
+        if (i === 0) g.moveTo(px, py); else g.lineTo(px, py);
+      }
+      g.closePath(); g.fill();
+    });
+    /* fio de sangue escorrendo p/ o lado da queda */
+    g.strokeStyle = "rgba(84,11,10," + (0.55 * fade) + ")";
+    g.lineWidth = 2.6; g.lineCap = "round";
+    g.beginPath(); g.moveTo(poolX, poolY);
+    g.quadraticCurveTo(poolX + fx * poolR * 0.9, poolY + fy * 5 + 2,
+                       poolX + fx * poolR * 1.55, poolY + fy * 8 + 3);
+    g.stroke();
   }
-  g.translate(cp.x, groundY);
-  g.rotate(ang);
+  /* corpo em fatias articuladas */
+  g.translate(cp.x + fx * hgt * 0.16 * kFall + fx * 3 * kHit,
+              groundY + fy * hgt * 0.10 * kFall - bounce);
+  var squashY = 1 - 0.13 * kFall * (1 - Math.abs(fx) * 0.45) -
+                0.10 * kBuckle * (1 - kFall);
+  g.scale((1 + fy * 0.07 * kFall) * (cp.marchFlip ? -1 : 1), squashY);
   var msp = SPRITES.enemy_march;
   if (msp && msp.ready) {
-    /* mesmo soldado da marcha, tombando de lado e ficando
-       no chão sangrando um pouquinho antes de sumir */
-    var mwid = hgt * msp.fw / msp.fh;
+    var wid = hgt * msp.fw / msp.fh;
     var mtint = cp.look && cp.look.tint;
     var mimg = (mtint && msp.tints && msp.tints[mtint])
       ? msp.tints[mtint] : msp.img;
-    if (cp.marchFlip) g.scale(-1, 1);
-    g.drawImage(mimg, (cp.frame || 0) * msp.fw, 0, msp.fw, msp.fh,
-                -ENEMY_MARCH.anchorFx * mwid,
-                -ENEMY_MARCH.groundFy * hgt, mwid, hgt);
+    var hipY = -hgt * 0.46, neckY = -hgt * 0.79;
+    var hipDrop = kBuckle * hgt * 0.13 * (1 - kFall * 0.8);
+    function cslice(fy0, fy1, dx, dy, rotFall, rotExtra, pivotY, scaleY) {
+      g.save();
+      g.rotate(rotFall); /* corpo inteiro em torno do chão: sem vão */
+      g.translate(dx, dy);
+      if (rotExtra) {
+        g.translate(0, pivotY); g.rotate(rotExtra); g.translate(0, -pivotY);
+      }
+      if (scaleY && scaleY !== 1) g.scale(1, scaleY);
+      g.drawImage(mimg, (cp.frame || 0) * msp.fw, fy0 * msp.fh,
+                  msp.fw, (fy1 - fy0) * msp.fh,
+                  -ENEMY_MARCH.anchorFx * wid,
+                  -ENEMY_MARCH.groundFy * hgt + fy0 * hgt,
+                  wid, (fy1 - fy0) * hgt);
+      g.restore();
+    }
+    var kLegs = clamp(kFall * 1.12 - 0.10, 0, 1);
+    var kHead = clamp(kFall * 1.08 - 0.04, 0, 1);
+    /* pernas: joelhos dobram (encurtam), depois seguem a queda atrasadas */
+    cslice(0.50, 1.0, side * kBuckle * 2.5 * (1 - kFall), 0,
+           side * rotAmt * kLegs, twitch, 0,
+           1 - 0.26 * kBuckle * (1 - kFall));
+    /* tronco: torce no impacto, dobra no joelho, lidera a queda */
+    cslice(0.13, 0.58, -side * kHit * 2.5 * (1 - kFall), hipDrop,
+           side * rotAmt * kFall,
+           side * (0.26 * kBuckle + 0.10 * kHit) * (1 - kFall), hipY, 1);
+    /* cabeça: estala no tiro, pende e bate por último */
+    cslice(0, 0.21, -side * kHit * 3.5 * (1 - kFall), hipDrop * 1.12,
+           side * rotAmt * kHead,
+           side * (0.38 * kBuckle + 0.15 * kHit) * (1 - kFall), neckY, 1);
     g.restore();
     return;
   }
@@ -3233,10 +3720,11 @@ function drawCorpse(g, cp) {
   var sp = SPRITES[look.key];
   if (!sp || !sp.ready)
     sp = SPRITES[look.key.replace(/_(claro|moreno)$/, "")];
+  g.rotate(side * rotAmt * kFall + side * 0.3 * kBuckle * (1 - kFall));
   if (sp && sp.ready) {
-    var wid = hgt * sp.fw / sp.fh;
+    var wid2 = hgt * sp.fw / sp.fh;
     if (look.flip) g.scale(-1, 1);
-    g.drawImage(sp.img, -wid / 2, -hgt, wid, hgt);
+    g.drawImage(sp.img, -wid2 / 2, -hgt + kBuckle * hgt * 0.14, wid2, hgt);
   } else {
     drawTroop(g, { type: cp.type, walk: 0, lane: 0, maxHp: 1, ang: Math.PI / 2 },
               size, 0, 0, -Math.round(size * 0.20));
@@ -3267,8 +3755,13 @@ function spawnParticle(x, y, kind, opts) {
      baixa): poucas gotas escuras, tamanho que se vê no
      celular, caindo rápido e sumindo */
   else if (kind === "blood") { p.ttl = 0.55 + Math.random() * 0.25; p.vx = (Math.random() - 0.5) * 90; p.vy = -30 - Math.random() * 55; p.size = 3.1 + Math.random() * 1.8; }
+  /* cápsula ejetada: minúscula, girando no ar, quica no
+     chão do posto e fica lá um instante */
+  else if (kind === "casing") { p.ttl = 1.15; p.size = 3.4; p.spin = (Math.random() - 0.5) * 26; p.gy = y + 26; }
   if (opts.vx != null) p.vx = opts.vx;
   if (opts.vy != null) p.vy = opts.vy;
+  if (opts.shell) p.shell = true;
+  if (opts.gy != null) p.gy = opts.gy;
   if (opts.size != null) p.size = opts.size;
   if (opts.ttl != null) p.ttl = opts.ttl;
   G.particles.push(p);
@@ -3314,7 +3807,7 @@ function startWave() {
    passada, p/ o comprimento do passo casar com o corpo) */
 function enemyMobSize(type) {
   if (G && G.level === 0)
-    return type === "armored_car" ? 112 : (type === "scout" ? 65 : 70);
+    return type === "armored_car" ? 112 : (type === "scout" ? 74 : 80);
   return type === "armored_car" ? 84 : (type === "scout" ? 50 : 54);
 }
 /* fase da passada acumulada pela DISTÂNCIA REAL percorrida
@@ -3427,7 +3920,7 @@ function spawnEnemy(type) {
     x: 0, y: -60, vx: 0, vy: 0, ang: Math.PI / 2, turretAng: Math.PI / 2,
     walk: 0, walkCycle: Math.random() * Math.PI * 2, /* ninguém pisa junto */
     strideFactor: 0, prevD: 0, prevLane: lane, /* p/ distMoved do frame */
-    flash: 0, dead: false, dustT: 0, stepIdx: null,
+    flash: 0, dead: false, dustT: 0, stepIdx: null, flinch: 0, stagger: 0, hitAng: Math.PI / 2,
     look: base.armor ? null : pickEnemyLook(type),
   };
   /* comprimento do passo dele na pista: cadência sai da
@@ -3443,7 +3936,7 @@ function spawnEnemy(type) {
   e.vx = Math.cos(e.ang) * e.speed; e.vy = Math.sin(e.ang) * e.speed;
   G.enemies.push(e);
 }
-function damageEnemy(e, dmg, kind, owner) {
+function damageEnemy(e, dmg, kind, owner, hitAng) {
   if (e.dead) return;
   var spec = TOWERS[kind];
   var armorMul = spec ? spec.armorMul : 0.55;
@@ -3451,13 +3944,26 @@ function damageEnemy(e, dmg, kind, owner) {
   var mul = e.armor ? armorMul : 1;
   e.hp -= dmg * mul;
   e.flash = 0.09;
-  if (!e.armor) { /* atingido: sangue breve no peito, sem exagero */
+  if (hitAng != null) e.hitAng = hitAng;
+  else if (owner) e.hitAng = Math.atan2(e.y - owner.y, e.x - owner.x);
+  if (!e.armor) {
+    /* atingido: o corpo acusa — tronco jerk p/ trás, cabeça
+       estala, passo tropeça e o sangue espirra p/ longe do
+       atirador, não em nuvem redonda */
+    e.flinch = 1;
+    e.stagger = Math.max(e.stagger || 0, 0.28);
     var chestY = e.y - enemyMobSize(e.type) * 0.34;
-    for (var bi = 0; bi < 4; bi++)
-      spawnParticle(e.x + (Math.random() - 0.5) * 8, chestY + (Math.random() - 0.5) * 8, "blood");
+    for (var bi = 0; bi < 6; bi++) {
+      var sp = 46 + Math.random() * 95;
+      spawnParticle(e.x + (Math.random() - 0.5) * 7,
+                    chestY + (Math.random() - 0.5) * 9, "blood", {
+        vx: Math.cos(e.hitAng) * sp + (Math.random() - 0.5) * 36,
+        vy: Math.sin(e.hitAng) * sp * 0.5 - 26 - Math.random() * 46
+      });
+    }
   }
   if (e.hp <= 0) {
-    if (owner && owner.kind === "ally") owner.kills++; /* abates dele liberam evolução */
+    if (owner && owner.kind === "ally") owner.kills++;
     killEnemy(e);
   }
 }
@@ -3475,17 +3981,32 @@ function killEnemy(e) {
     /* abatido: sangue breve e o corpo CAI no chão (tomba de
        lado em ~0.45s, levanta poeira ao bater, fica caído um
        instante e só então some) — nada de desaparecer em pé */
-    for (var i = 0; i < 9; i++)
+    for (var i = 0; i < 14; i++) {
+      var bsp = 40 + Math.random() * 130;
       spawnParticle(e.x + (Math.random() - 0.5) * 8,
-                    e.y - enemyMobSize(e.type) * 0.34 + (Math.random() - 0.5) * 8, "blood");
+                    e.y - enemyMobSize(e.type) * 0.34 + (Math.random() - 0.5) * 9,
+                    "blood", {
+        vx: Math.cos(e.hitAng) * bsp + (Math.random() - 0.5) * 44,
+        vy: Math.sin(e.hitAng) * bsp * 0.5 - 34 - Math.random() * 60,
+        size: 3 + Math.random() * 2.4
+      });
+    }
     if (!G.corpses) G.corpses = [];
     var mf = enemyMarchFrame(e);
+    /* queda natural: cai p/ longe do tiro (às vezes de lado
+       ou p/ frente, como gente), joelhos dobrando antes do
+       corpo tombar — ver drawCorpse */
+    var fallRoll = Math.random();
+    var fallAng = e.hitAng + (fallRoll < 0.62 ? (Math.random() - 0.5) * 0.9
+      : (fallRoll < 0.85 ? (Math.random() < 0.5 ? 1 : -1) * (1.1 + Math.random() * 0.6)
+                         : Math.PI + (Math.random() - 0.5) * 0.8));
+    var pool = [];
+    for (var pi = 0; pi < 14; pi++) pool.push(0.86 + Math.random() * 0.26);
     G.corpses.push({ x: e.x, y: e.y, type: e.type, look: e.look,
-                     size: enemyMobSize(e.type), t: 0, ttl: 2.6,
-                     /* cai no quadro de contato (pé plantado) da
-                        mesma folha de marcha, mesmo espelho */
+                     size: enemyMobSize(e.type), t: 0, ttl: 3.6,
                      frame: mf % 2 ? mf - 1 : mf, marchFlip: !!e.marchFlip,
-                     dir: Math.random() < 0.5 ? -1 : 1, landed: false });
+                     fallAng: fallAng, hitAng: e.hitAng, pool: pool,
+                     seed: Math.random() * 9, landed: false });
     if (G.corpses.length > 40) G.corpses.shift();
   }
   snd("coin");
@@ -3539,7 +4060,11 @@ function update(dt) {
   for (i = 0; i < ordered.length; i++) {
     e = ordered[i];
     e.flash = Math.max(0, e.flash - dt);
-    var desiredStep = e.speed * dt, maxD = Infinity, lanePush = 0;
+    e.flinch = Math.max(0, (e.flinch || 0) - dt * 5.2);
+    e.stagger = Math.max(0, (e.stagger || 0) - dt);
+    var desiredStep = e.speed * dt *
+      (e.stagger > 0 ? 1 - 0.62 * clamp(e.stagger / 0.28, 0, 1) : 1),
+      maxD = Infinity, lanePush = 0;
     for (var k = 0; k < i; k++) {
       var ahead = ordered[k];
       if (ahead.gone) continue;
@@ -3716,23 +4241,62 @@ function update(dt) {
       }
     }
     t.target = target;
-    if (target) {
+    if (t.pumpT > 0) t.pumpT = Math.max(0, t.pumpT - dt);
+    if (t.kind === "ally") {
+      /* MIRA AUTOMÁTICA de pessoa: ele enxerga o inimigo
+         antes do alcance do tiro e já vai virando o corpo e
+         levantando o braço; sem ninguém à vista, varre a
+         estrada com a arma pronta, respirando no posto.
+         O jogador só posiciona — o ângulo é com ele. */
+      var watch = target, watchD = bestD;
+      if (!watch) {
+        var aware = st.range * 2.1;
+        for (var wj = 0; wj < G.enemies.length; wj++) {
+          var we = G.enemies[wj];
+          if (we.dead || we.gone || we.y < -24) continue;
+          var wd = dist(t.x, t.y, we.x, we.y);
+          if (wd < aware && wd < (watchD === Infinity ? aware : watchD)) {
+            watch = we; watchD = wd;
+          }
+        }
+      }
+      var wantReady, wantA2;
+      if (watch) {
+        /* antecipa onde o inimigo vai estar quando a bala chegar */
+        var lead = clamp(dist(t.x, t.y, watch.x, watch.y) / 920, 0, 0.35);
+        wantA2 = Math.atan2(watch.y + (watch.vy || 0) * lead - t.y,
+                            watch.x + (watch.vx || 0) * lead - t.x);
+        wantReady = target ? 1 : 0.72;
+      } else {
+        t.scanT += dt;
+        wantA2 = (t.homeAng != null ? t.homeAng : roadAimAng(t.x, t.y)) +
+                 Math.sin(t.scanT * 0.42 + (t.idlePhase || 0)) * 0.62;
+        wantReady = 0.16;
+      }
+      t.readyK = (t.readyK || 0) +
+        clamp(wantReady - (t.readyK || 0), -dt * 2.6, dt * 2.6);
+      /* virada com mola amortecida: acelera, passa um fio e
+         assenta — corpo de gente, nunca giro seco de torre */
+      var df2 = angDiff(wantA2, t.ang);
+      t.angVel = (t.angVel || 0) + (df2 * 26 - (t.angVel || 0) * 9.5) * dt;
+      t.angVel = clamp(t.angVel, -3.4, 3.4);
+      t.ang += t.angVel * dt;
+      if (target && t.cool <= 0 && Math.abs(df2) < 0.16 &&
+          t.readyK > 0.8) {
+        t.cool = st.rate; t.recoil = 1; t.shots = (t.shots || 0) + 1;
+        if (t.level === 2) t.pumpT = 0.42; /* bombeia a telha */
+        fire(t, target, st);
+      }
+      updateAllyFlip(t, dt);
+    } else if (target) {
       var wantA = Math.atan2(target.y - t.y, target.x - t.x);
       var df = ((wantA - t.ang + Math.PI * 3) % (Math.PI * 2)) - Math.PI;
-      if (t.kind === "ally") {
-        /* rotação suave: aproxima exponencial com teto de
-           giro, sem tranco ao trocar de alvo */
-        var turn = df * (1 - Math.exp(-dt * 9));
-        t.ang += clamp(turn, -dt * 5, dt * 5);
-      } else {
-        t.ang += clamp(df, -dt * 7, dt * 7);
-      }
+      t.ang += clamp(df, -dt * 7, dt * 7);
       if (t.cool <= 0 && Math.abs(df) < 0.35) {
         t.cool = st.rate; t.recoil = 1;
         fire(t, target, st);
       }
     }
-    if (t.kind === "ally") updateAllyFlip(t, dt);
   });
   /* projéteis */
   for (i = G.projectiles.length - 1; i >= 0; i--) {
@@ -3782,7 +4346,7 @@ function update(dt) {
     snd("coin");
     G.countdown = 9;
     setHint(G.level === 0
-      ? "Onda vencida! Arraste soldados para ao lado da estrada."
+      ? "Onda vencida! Arraste soldados para as terrinhas dos dois lados."
       : "Onda vencida! Construa mais defesas ou chame a próxima onda.");
     updateHUD(); updateWaveBtn();
   }
@@ -3793,7 +4357,7 @@ function splashDamage(x, y, radius, dmg, kind, direct, owner) {
     var d = dist(x, y, e.x, e.y);
     if (d <= radius + e.r * 0.5) {
       var fall = e === direct ? 1 : clamp(1 - d / (radius * 1.5), 0.35, 1);
-      damageEnemy(e, dmg * fall, kind, owner);
+      damageEnemy(e, dmg * fall, kind, owner, Math.atan2(e.y - y, e.x - x));
     }
   });
 }
@@ -3807,12 +4371,25 @@ function fire(t, target, st) {
        curta no eixo do cano desenhado p/ o clarão nunca
        passar batido entre um frame e outro */
     spawnParticle(amx, amy, "flash",
-                  { size: t.level === 2 ? 21 : (t.level >= 3 ? 14 : 16),
-                    ang: spriteReady("ally_dir") ? t.ang
-                         : (spriteReady("ally_aim")
-                            ? allyAimShownAng(t) : t.ang),
-                    ttl: 0.07 });
-    var smokeN = t.level === 2 ? 2 : 1;
+                  { size: t.level === 2 ? 30 : (t.level >= 3 ? 19 : 22),
+                    ang: t.ang, ttl: 0.085 });
+    spawnParticle(amx, amy, "flash",
+                  { size: t.level === 2 ? 17 : 12, ang: t.ang, ttl: 0.05 });
+    /* cápsula ejetando p/ o lado e p/ cima, girando: latão
+       minúsculo na pistola/submetralhadora, vermelha na 12
+       (na 12 ela sai no bombeamento, logo depois do tiro) */
+    var ejSide = Math.cos(t.ang) >= 0 ? -1 : 1;
+    var ejX = amx - Math.cos(t.ang) * (t.level === 1 ? 15 : 24);
+    var ejY = amy - Math.sin(t.ang) * (t.level === 1 ? 15 : 24) - 4;
+    spawnParticle(ejX, ejY, "casing", {
+      shell: t.level === 2,
+      vx: -Math.sin(t.ang) * ejSide * (34 + Math.random() * 26) -
+          Math.cos(t.ang) * 12,
+      vy: -(72 + Math.random() * 42),
+      gy: t.y + ALLY_ANCHOR_Y * 1.28 + 5,
+      ttl: t.level === 2 ? 1.3 : 1.05
+    });
+    var smokeN = t.level === 2 ? 4 : (t.level >= 3 ? 2 : 3);
     for (var sm = 0; sm < smokeN; sm++) {
       var drift = (Math.random() - 0.5) * 16;
       spawnParticle(amx + Math.cos(t.ang) * (4 + sm * 3),
@@ -3836,19 +4413,32 @@ function fire(t, target, st) {
                          splash: st.splash, owner: t, life: 0 });
     snd(t.level === 2 ? "smallboom" : "mg");
   } else if (t.kind === "mg") {
-    spawnParticle(mx, my, "flash", { size: 15, ang: t.ang });
+    spawnParticle(mx, my, "flash", { size: 20, ang: t.ang, ttl: 0.07 });
+    spawnParticle(mx, my, "gunsmoke", { vx: Math.cos(t.ang) * 30, vy: Math.sin(t.ang) * 30 - 8, size: 4 });
+    spawnParticle(t.x, t.y - 6, "casing", { vx: 26 + Math.random() * 20, vy: -(58 + Math.random() * 30) });
     G.tracers.push({ x0: mx, y0: my, x1: target.x + (Math.random() - 0.5) * 8, y1: target.y + (Math.random() - 0.5) * 8, life: 0, ttl: 0.06 });
     G.projectiles.push({ kind: "mg", x: mx, y: my, x1: target.x, y1: target.y, target: target, speed: 980, dmg: st.dmg, owner: t, life: 0 });
     snd("mg");
   } else if (t.kind === "cannon") {
-    spawnParticle(mx, my, "flash", { size: 30, ang: t.ang });
-    for (var i = 0; i < 4; i++) spawnParticle(mx, my, "smoke");
+    spawnParticle(mx, my, "flash", { size: 40, ang: t.ang, ttl: 0.11 });
+    spawnParticle(mx, my, "flash", { size: 22, ang: t.ang, ttl: 0.07 });
+    for (var i = 0; i < 6; i++)
+      spawnParticle(mx + Math.cos(t.ang) * i * 5, my + Math.sin(t.ang) * i * 5,
+                    "gunsmoke", { vx: Math.cos(t.ang) * (36 - i * 4),
+                                  vy: Math.sin(t.ang) * (36 - i * 4) - 9,
+                                  size: 6 + i * 1.6 });
+    spawnParticle(t.x - Math.cos(t.ang) * 12, t.y - Math.sin(t.ang) * 12 - 8,
+                  "casing", { shell: true, vx: 18, vy: -44, ttl: 1.4 });
     G.projectiles.push({ kind: "cannon", x: mx, y: my, x1: target.x, y1: target.y, target: target, speed: 560, dmg: st.dmg, splash: st.splash, owner: t, life: 0 });
     snd("cannon"); G.shake = Math.max(G.shake, 1.6);
   } else {
     var flight = clamp(dist(t.x, t.y, target.x, target.y) / 230, 0.65, 1.15);
     var ahead = posAt(target.d + target.speed * flight, target.lane);
-    for (var j = 0; j < 3; j++) spawnParticle(t.x, t.y - 12, "smoke");
+    spawnParticle(t.x, t.y - 14, "flash", { size: 24, ang: -Math.PI / 2, ttl: 0.09 });
+    for (var j = 0; j < 5; j++)
+      spawnParticle(t.x + (Math.random() - 0.5) * 8, t.y - 14 - j * 4,
+                    "gunsmoke", { vx: (Math.random() - 0.5) * 16,
+                                  vy: -26 - j * 5, size: 5 + j * 1.5 });
     G.projectiles.push({ kind: "mortar", x: t.x, y: t.y, x0: t.x, y0: t.y, x1: ahead.x, y1: ahead.y,
                          z: 0, flight: flight, dmg: st.dmg, splash: st.splash, owner: t, life: 0 });
     snd("mortar");
@@ -3859,24 +4449,31 @@ function updateFx(dt) {
   var i;
   if (G.corpses) for (i = G.corpses.length - 1; i >= 0; i--) {
     var cp = G.corpses[i]; cp.t += dt;
-    if (!cp.landed && cp.t >= 0.45) { /* corpo bateu no chão */
+    if (!cp.landed && cp.t >= 0.92) { /* corpo bateu no chão */
       cp.landed = true;
       var gy2 = cp.y + Math.round(cp.size * 0.20);
-      for (var di = 0; di < 4; di++)
-        spawnParticle(cp.x + cp.dir * cp.size * (0.3 + Math.random() * 0.5),
+      var lfx = Math.cos(cp.fallAng || 0);
+      for (var di = 0; di < 7; di++)
+        spawnParticle(cp.x + lfx * cp.size * (0.25 + Math.random() * 0.65),
                       gy2 - 1, "stepdust",
-                      { vx: cp.dir * (6 + Math.random() * 12),
-                        vy: -(1 + Math.random() * 3),
-                        size: 4.5 + Math.random() * 2.4, ttl: 0.7 });
+                      { vx: lfx * (8 + Math.random() * 16) + (Math.random() - 0.5) * 14,
+                        vy: -(1 + Math.random() * 3.5),
+                        size: 4.5 + Math.random() * 2.8, ttl: 0.75 });
+      for (var bl = 0; bl < 5; bl++)
+        spawnParticle(cp.x + lfx * cp.size * 0.42, gy2 - 3, "blood",
+                      { vx: lfx * (14 + Math.random() * 30),
+                        vy: -(10 + Math.random() * 22),
+                        size: 2.6 + Math.random() * 1.6, ttl: 0.55 });
     }
     /* caído sangrando um pouquinho antes de sumir */
-    if (cp.landed && cp.t < cp.ttl - 0.6 && Math.random() < dt * 5) {
+    if (cp.landed && cp.t < cp.ttl - 0.7 && Math.random() < dt * 4) {
       var gy3 = cp.y + Math.round(cp.size * 0.20);
-      spawnParticle(cp.x + cp.dir * cp.size * (0.35 + Math.random() * 0.35),
+      var bfx = Math.cos(cp.fallAng || 0);
+      spawnParticle(cp.x + bfx * cp.size * (0.35 + Math.random() * 0.3),
                     gy3 - 2, "blood",
-                    { vx: cp.dir * (4 + Math.random() * 10),
-                      vy: -(4 + Math.random() * 8),
-                      size: 2.6 + Math.random() * 1.4, ttl: 0.5 });
+                    { vx: bfx * (4 + Math.random() * 10),
+                      vy: -(3 + Math.random() * 7),
+                      size: 2.4 + Math.random() * 1.3, ttl: 0.5 });
     }
     if (cp.t >= cp.ttl) G.corpses.splice(i, 1);
   }
@@ -3886,6 +4483,13 @@ function updateFx(dt) {
     p.x += p.vx * dt; p.y += p.vy * dt;
     if (p.kind === "dirt") p.vy += 420 * dt;
     if (p.kind === "blood") p.vy += 330 * dt;
+    if (p.kind === "casing") {
+      p.vy += 520 * dt; p.rot += (p.spin || 0) * dt;
+      if (p.gy != null && p.y >= p.gy && p.vy > 0) {
+        p.y = p.gy; p.vy *= -0.34; p.vx *= 0.55; p.spin *= 0.4;
+        if (Math.abs(p.vy) < 26) { p.vy = 0; p.spin = 0; }
+      }
+    }
     if (p.kind === "smoke" || p.kind === "dust") { p.size += dt * 13; p.vx += dt * 7; }
     if (p.kind === "gunsmoke") {
       /* expande, perde o embalo e sobe um fio ao dissipar */
@@ -3973,6 +4577,8 @@ function drawMinimap(g) {
 /* ---------------- RENDER ---------------- */
 function render() {
   var g = ctx;
+  g.imageSmoothingEnabled = true;
+  if ("imageSmoothingQuality" in g) g.imageSmoothingQuality = "high";
   if (!G) {
     g.setTransform(1, 0, 0, 1, 0, 0);
     g.clearRect(0, 0, cv.width, cv.height);
@@ -4127,7 +4733,7 @@ function render() {
     if (dg.aimFlipK == null) dg.aimFlipK = ghostWant;
     else dg.aimFlipK += clamp(ghostWant - dg.aimFlipK, -0.2, 0.2);
     drawDefense(g, { kind: dg.kind, x: dg.x, y: dg.y, level: 1,
-                     isTomas: !!dg.isTomas, trainT: 0,
+                     isTomas: !!dg.isTomas, trainT: 0, readyK: 0.85, shots: 0,
                      ang: ghostAng, aimFlipK: dg.aimFlipK,
                      recoil: 0, target: null });
     g.globalAlpha = 1;
@@ -4194,6 +4800,18 @@ function render() {
     } else if (p.kind === "spark") {
       g.strokeStyle = "rgba(255,224,140," + f + ")"; g.lineWidth = 1.8; g.lineCap = "round";
       g.beginPath(); g.moveTo(p.x, p.y); g.lineTo(p.x - p.vx * 0.03, p.y - p.vy * 0.03); g.stroke();
+    } else if (p.kind === "casing") {
+      g.save(); g.translate(p.x, p.y); g.rotate(p.rot);
+      g.globalAlpha = clamp(f * 2.4, 0, 1);
+      if (p.shell) { /* cápsula vermelha da calibre 12 */
+        g.fillStyle = "#9e2f24"; g.fillRect(-3.4, -1.5, 5.4, 3);
+        g.fillStyle = "#c8a24a"; g.fillRect(2, -1.5, 1.8, 3);
+      } else { /* latão da pistolinha/submetralhadora */
+        g.fillStyle = "#c8a24a"; g.fillRect(-2.6, -1.1, 5.2, 2.2);
+        g.fillStyle = "#8a6a24"; g.fillRect(1.8, -1.1, 0.9, 2.2);
+        g.fillStyle = "rgba(255,240,190,.85)"; g.fillRect(-2.6, -1.1, 5.2, 0.7);
+      }
+      g.restore(); g.globalAlpha = 1;
     } else if (p.kind === "flash") {
       g.save(); g.translate(p.x, p.y); g.rotate(p.ang || 0);
       var fg = g.createRadialGradient(0, 0, 1, 0, 0, p.size);
@@ -4226,7 +4844,7 @@ function render() {
     var f = 1 - fl.life / fl.ttl;
     g.globalAlpha = clamp(f * 1.6, 0, 1);
     g.font = "900 16px 'Segoe UI', sans-serif"; g.textAlign = "center";
-    g.lineWidth = 4; g.strokeStyle = "rgba(20,16,8,.85)";
+    g.lineWidth = 4; g.lineJoin = "round"; g.strokeStyle = "rgba(20,16,8,.85)";
     g.strokeText(fl.text, fl.x, fl.y);
     g.fillStyle = fl.color; g.fillText(fl.text, fl.x, fl.y);
     g.globalAlpha = 1;
@@ -4460,6 +5078,8 @@ function placeTower(x, y, kind) {
             /* idle/flip próprios: ninguém respira nem vira junto */
             idlePhase: Math.random() * Math.PI * 2, flipCur: null, face: null,
             aimFlipK: null, shotFlip: false,
+            homeAng: kind === "ally" ? roadAimAng(x, y) : -Math.PI / 2,
+            angVel: 0, readyK: 0, pumpT: 0, shots: 0, scanT: Math.random() * 9,
             kills: 0, trainT: 0, trainTotal: 0, pendingLevel: 0 };
   G.towers.push(t);
   snd("build");
@@ -4537,7 +5157,7 @@ function refreshTray() {
       var first = !tomasPlaced();
       if (nm) nm.textContent = first ? "Tomás" : TRAY_NAMES.ally;
       cards[i].setAttribute("aria-label", first
-        ? "Arrastar o Tomás, primeiro soldado, para ao lado da estrada. Depois toque nele para fazer upgrade: pistola, calibre 12, submetralhadora"
+        ? "Arrastar o Tomás, primeiro soldado, para uma terrinha ao lado da estrada. Depois toque nele para fazer upgrade: pistola, calibre 12, submetralhadora"
         : "Arrastar Soldado aliado para o campo, custa " + TOWERS.ally.cost +
           " moedas. Começa de pistola e evolui para calibre 12 e submetralhadora");
       cards[i].title = first
@@ -5074,7 +5694,8 @@ function edgePanDrag(dt) {
   if (!CAM.active || !G || G.level !== 0 || paused) return;
   var dg = dragBuild;
   if (!dg || !dg.entered || dg.clientX == null) return;
-  var rect = cv.getBoundingClientRect(), M = 58, sp = 640 * dt, mx = 0, my = 0;
+  if (dg.valid) return; /* achou a terrinha: a câmera não foge */
+  var rect = cv.getBoundingClientRect(), M = 34, sp = 540 * dt, mx = 0, my = 0;
   if (dg.clientX < rect.left + M) mx = -sp;
   else if (dg.clientX > rect.right - M) mx = sp;
   if (dg.clientY < rect.top + M) my = -sp;
