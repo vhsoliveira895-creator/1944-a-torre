@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <meta name="color-scheme" content="dark">
 <!-- contador interno da atualização automática: INCREMENTAR a cada publicação no servidor (e junto o LOCAL_BUILD no script do fim) -->
-<meta name="1944-build" content="2">
+<meta name="1944-build" content="3">
 
 <link rel="icon" href="data:,">
 <!-- soldado da defesa: baixa já na abertura p/ a imagem estar
@@ -629,17 +629,17 @@
   }
 #upd {
     position: absolute; left: 0; right: 0; z-index: 70;
-    bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
+    bottom: calc(max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)) + 16px);
     pointer-events: none;
     opacity: 0; transition: opacity .5s ease;
   }
 #upd.on { opacity: 1; }
 #upd-label {
-    position: absolute; left: 12px; bottom: 7px;
-    font-size: 10.5px; letter-spacing: .08em; color: rgba(242,236,217,.78);
+    position: absolute; left: 12px; bottom: 9px;
+    font-size: 12.5px; font-weight: 600; background: rgba(0,0,0,.55); padding: 3px 9px; border-radius: 999px; letter-spacing: .08em; color: rgba(242,236,217,.78);
     text-shadow: 0 1px 3px rgba(0,0,0,.95); white-space: nowrap;
   }
-#upd-track { height: 3px; background: rgba(242,236,217,.16); }
+#upd-track { height: 5px; margin: 0 12px; border-radius: 999px; overflow: hidden; background: rgba(242,236,217,.16); }
 #upd-fill {
     height: 100%; width: 0%;
     background: linear-gradient(90deg, #7d9b4e, #c9d97a);
@@ -6257,20 +6257,22 @@ requestAnimationFrame(frame);
 (function checkUpdate() {
   "use strict";
   var SERVER = "https://vhsoliveira895-creator.github.io/1944-a-torre/";
-  var LOCAL_BUILD = 2;
+  var LOCAL_BUILD = 3;
   var box = document.getElementById("upd");
   var fill = document.getElementById("upd-fill");
   var label = document.getElementById("upd-label");
   if (!box || !fill || !label || !window.fetch) return;
 
   var done = false;
+  var shownAt = Date.now();
   function setPct(p) { fill.style.width = Math.max(0, Math.min(100, p)) + "%"; }
   function hide(delay) {
     if (done) return; done = true;
+    var wait = Math.max(delay || 0, 4200 - (Date.now() - shownAt));
     setTimeout(function () {
       box.classList.remove("on");
       setTimeout(function () { box.style.display = "none"; }, 600);
-    }, delay || 0);
+    }, wait);
   }
 
   /* já tentou aplicar esta versão e o servidor devolveu a antiga
@@ -6323,7 +6325,7 @@ requestAnimationFrame(frame);
        completa a barrinha e some, sem dizer nada */
     if (!remoteBuild || remoteBuild <= LOCAL_BUILD || remoteBuild <= tried ||
         html.indexOf('id="btn-start"') === -1) {
-      setPct(100); hide(350); return;
+      setPct(100); label.textContent = "Jogo atualizado \u2713"; hide(600); return;
     }
     /* versão nova baixada: aplica abrindo a do servidor (assets
        combinando), mas só se ainda estiver na capa/loading —
